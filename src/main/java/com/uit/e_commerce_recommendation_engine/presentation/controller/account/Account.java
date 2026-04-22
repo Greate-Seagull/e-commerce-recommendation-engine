@@ -11,9 +11,13 @@ public class Account {
 
     public Account(String username, String hashed) {
         this.id = UUID.randomUUID().toString();
-        this.roles.add(Role.BUYER);
+        this.grant(Role.BUYER);
         this.setUsername(username);
         this.password = hashed;
+    }
+
+    public void grant(Role role) {
+        this.roles.add(role);
     }
 
     private void setUsername(String username) {

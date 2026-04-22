@@ -32,4 +32,11 @@ public class AccountCommandHandler {
 
         return this.token.generate(account.getId(), account.getRoles());
     }
+
+    public void authorizeSeller(String accountId) {
+        Account account = this.repo.getById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account does not exist"));
+        account.grant(Role.SELLER);
+        this.repo.save(account);
+    }
 }

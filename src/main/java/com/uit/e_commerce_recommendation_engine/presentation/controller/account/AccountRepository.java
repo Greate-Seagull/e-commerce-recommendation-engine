@@ -8,4 +8,6 @@ public interface AccountRepository {
     void save(Account account);
 
     Optional<Account> getByUsername(String username);
+
+    Optional<Account> getById(String accountId);
 }
