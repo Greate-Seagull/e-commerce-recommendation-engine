@@ -1,3 +1,7 @@
 spring:
     application:
         name: e-commerce-recommendation-engine
+    datasource:
+        url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine
+        username: postgres
+        password: root

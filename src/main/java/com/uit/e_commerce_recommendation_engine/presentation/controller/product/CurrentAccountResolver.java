@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.presentation.controller.product;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import org.jspecify.annotations.Nullable;

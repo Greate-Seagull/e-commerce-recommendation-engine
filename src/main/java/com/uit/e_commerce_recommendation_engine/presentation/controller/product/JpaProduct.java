@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.presentation.controller.product;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

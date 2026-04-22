@@ -1,13 +1,35 @@
 package com.uit.e_commerce_recommendation_engine.presentation.controller.promotion;
 
+import com.uit.e_commerce_recommendation_engine.presentation.controller.product.Product;
+
 import java.time.ZonedDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class Promotion {
     private String id;
     private String accountId;
     private float value;
+    private PromotionType type;
     private ZonedDateTime expiry;
+    private Set<String> products = new HashSet<>();
+
+    public String getId() {
+        return id;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public float getValue() {
+        return value;
+    }
+
+    public ZonedDateTime getExpiry() {
+        return expiry;
+    }
 
     public static Promotion create(PromotionCreation request, String accountId) {
         Promotion promotion = new Promotion();
@@ -37,6 +59,7 @@ public class Promotion {
             default:
                 throw new IllegalArgumentException("Invalid promotion type");
         }
+        this.type = type;
     }
 
     private void setPercentageValue(float value) {
@@ -53,5 +76,19 @@ public class Promotion {
 
     public boolean isOwnedBy(String accountId) {
         return this.accountId.equals(accountId);
+    }
+
+    public int discountPrice(Product product) {
+        if (!this.canBeAppliedTo(product))
+            throw new IllegalArgumentException("Cannot discount price for non-applied to this product");
+        return switch (this.type) {
+            case FIXED -> (int) Math.max(0, product.getPrice() - value);
+            case PERCENTAGE -> (int) (product.getPrice() * (1.0 - value));
+            default -> throw new IllegalArgumentException("Invalid promotion type");
+        };
+    }
+
+    private boolean canBeAppliedTo(Product product) {
+        return this.products.contains(product.getId());
     }
 }

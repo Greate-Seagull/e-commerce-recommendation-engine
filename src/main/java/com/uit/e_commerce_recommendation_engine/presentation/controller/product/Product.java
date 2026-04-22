@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.presentation.controller.product;
 
 import java.util.UUID;
 
@@ -115,5 +115,13 @@ public class Product {
         if (ratingScore < 0 || ratingScore > 5)
             throw new IllegalArgumentException("Rating score must be between 0 and 5");
         this.ratingScore = ratingScore;
+    }
+
+    public boolean isOwnedBy(String accountId) {
+        return this.accountId.equals(accountId);
+    }
+
+    public boolean isEnough(int quantity) {
+        return this.quantity >= quantity;
     }
 }

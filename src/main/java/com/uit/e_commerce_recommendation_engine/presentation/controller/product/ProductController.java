@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.presentation.controller.product;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

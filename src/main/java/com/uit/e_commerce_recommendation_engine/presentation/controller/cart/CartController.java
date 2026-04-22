@@ -2,23 +2,30 @@ package com.uit.e_commerce_recommendation_engine.presentation.controller.cart;
 
 import com.uit.e_commerce_recommendation_engine.presentation.controller.product.CurrentAccount;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/cart")
 public class CartController {
     private final CartCommandHandler commandHandler;
+    private final MapstructCartMapper mapper;
 
-    public CartController(CartCommandHandler commandHandler) {
+    public CartController(CartCommandHandler commandHandler, MapstructCartMapper mapper) {
         this.commandHandler = commandHandler;
+        this.mapper = mapper;
     }
 
     @PostMapping
-    public ResponseEntity add(@CurrentAccount String accountId, @RequestBody Lineitem request) {
+    public ResponseEntity add(@CurrentAccount String accountId, @RequestBody LineItemCreation request) {
         this.commandHandler.add(accountId, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{productId}")
+    public ResponseEntity remove(@CurrentAccount String accountId, @PathVariable String productId) {
+        this.commandHandler.remove(accountId, productId);
         return ResponseEntity.noContent().build();
     }
 }

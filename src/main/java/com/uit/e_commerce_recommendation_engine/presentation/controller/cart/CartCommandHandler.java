@@ -5,6 +5,8 @@ import com.uit.e_commerce_recommendation_engine.presentation.controller.product.
 import com.uit.e_commerce_recommendation_engine.presentation.controller.promotion.Promotion;
 import com.uit.e_commerce_recommendation_engine.presentation.controller.promotion.PromotionRepository;
 
+import java.util.List;
+
 public class CartCommandHandler {
     private final CartRepository cartRepo;
     private final ProductRepository productRepo;
@@ -16,16 +18,23 @@ public class CartCommandHandler {
         this.promotionRepo = promotionRepo;
     }
 
-    public void add(String accountId, Lineitem request) {
-        Product product = this.productRepo.getById(request.productId())
+    public void add(String accountId, LineItemCreation request) {
+        this.productRepo.getById(request.productId())
                 .orElseThrow(() -> new RuntimeException("Product does not exist"));
-        Promotion promotion = null;
-        if (request.promotionId() != null)
-            promotion = this.promotionRepo.getById(request.promotionId())
-                    .orElseThrow(() -> new RuntimeException("Promotion does not exist"));
-        Cart cart = this.cartRepo.getByAccount(accountId)
-                .orElse(Cart.create(product, promotion, request, accountId));
 
+        if (request.promotionId() != null)
+            this.promotionRepo.getById(request.promotionId())
+                    .orElseThrow(() -> new RuntimeException("Promotion does not exist"));
+
+        Cart cart = this.cartRepo.getByAccount(accountId);
+        cart.add(request);
         this.cartRepo.save(cart);
+    }
+
+    public void remove(String accountId, String productId) {
+        Cart cart = this.cartRepo.getByAccount(accountId);
+        if (!cart.canRemove(productId))
+            return;
+        this.cartRepo.remove(accountId, productId);
     }
 }

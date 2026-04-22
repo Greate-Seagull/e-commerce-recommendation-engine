@@ -1,29 +1,33 @@
 package com.uit.e_commerce_recommendation_engine.presentation.controller.cart;
 
-import com.uit.e_commerce_recommendation_engine.presentation.controller.product.Product;
-import com.uit.e_commerce_recommendation_engine.presentation.controller.promotion.Promotion;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Cart {
-    private String id;
-    private String accountId;
-    private List<Lineitem> lineitems = new ArrayList<>();
+    private Map<String, Lineitem> lineitems = new HashMap<>();
 
-    public static Cart create(Product product, Promotion promotion, Lineitem request, String accountId) {
-        if (!product.isEnough(request.quantity()))
-            throw new IllegalArgumentException("Product does not have enough quantity");
-
-        Cart cart = new Cart();
-        cart.id = UUID.randomUUID().toString();
-        cart.accountId = accountId;
-        cart.add(product, promotion, request.quantity());
-        cart.computeTotal();
+    void add(LineItemCreation lineitem) {
+        if (this.lineitems.containsKey(lineitem.productId()))
+            throw new IllegalArgumentException("Line item already exists");
+        Lineitem item = new Lineitem(
+                lineitem.productId(),
+                lineitem.quantity(),
+                lineitem.promotionId()
+        );
+        this.lineitems.put(lineitem.productId(), item);
     }
 
-    private void add(Product product, Promotion promotion, int quantity) {
-        this.lineitems.add()
+    public void change(List<LineItemModification> request) {
+        for (LineItemModification lineitem : request) {
+            var item = this.lineitems.get(lineitem.getProductId());
+            if (item == null)
+                throw new IllegalArgumentException("Line item does not exist");
+
+            item.change(lineitem);
+        }
+    }
+
+    public boolean canRemove(String productId) {
+        return this.lineitems.containsKey(productId);
     }
 }
