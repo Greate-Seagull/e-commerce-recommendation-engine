@@ -7,4 +7,5 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface MapstructCartMapper {
     List<LineItemModificationResponse> toModification(Cart cart);
+    CompleteCart toComplete(Cart cart);
 }

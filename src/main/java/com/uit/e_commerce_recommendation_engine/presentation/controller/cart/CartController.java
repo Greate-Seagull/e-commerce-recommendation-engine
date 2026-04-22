@@ -18,7 +18,7 @@ public class CartController {
     }
 
     @PostMapping
-    public ResponseEntity add(@CurrentAccount String accountId, @RequestBody LineItemCreation request) {
+    public ResponseEntity add(@CurrentAccount String accountId, @RequestBody CompleteLineItem request) {
         this.commandHandler.add(accountId, request);
         return ResponseEntity.noContent().build();
     }
@@ -34,5 +34,12 @@ public class CartController {
         Cart cart = this.commandHandler.change(accountId, request);
         List<LineItemModificationResponse> modified = this.mapper.toModification(cart);
         return ResponseEntity.ok(modified);
+    }
+
+    @GetMapping
+    public ResponseEntity get(@CurrentAccount String accountId) {
+        Cart cart = this.commandHandler.get(accountId);
+        CompleteCart complete = this.mapper.toComplete(cart);
+        return ResponseEntity.ok(complete);
     }
 }

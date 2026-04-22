@@ -5,7 +5,7 @@ import java.util.*;
 public class Cart {
     private Map<String, Lineitem> lineitems = new HashMap<>();
 
-    void add(LineItemCreation lineitem) {
+    void add(CompleteLineItem lineitem) {
         if (this.lineitems.containsKey(lineitem.productId()))
             throw new IllegalArgumentException("Line item already exists");
         Lineitem item = new Lineitem(
