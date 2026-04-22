@@ -1,8 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.presentation.controller.cart;
 
-import com.uit.e_commerce_recommendation_engine.presentation.controller.product.Product;
 import com.uit.e_commerce_recommendation_engine.presentation.controller.product.ProductRepository;
-import com.uit.e_commerce_recommendation_engine.presentation.controller.promotion.Promotion;
 import com.uit.e_commerce_recommendation_engine.presentation.controller.promotion.PromotionRepository;
 
 import java.util.List;
@@ -36,5 +34,12 @@ public class CartCommandHandler {
         if (!cart.canRemove(productId))
             return;
         this.cartRepo.remove(accountId, productId);
+    }
+
+    public Cart change(String accountId, List<LineItemModificationRequest> request) {
+        Cart cart = this.cartRepo.getByAccount(accountId);
+        cart.change(request);
+        this.cartRepo.save(cart);
+        return cart;
     }
 }

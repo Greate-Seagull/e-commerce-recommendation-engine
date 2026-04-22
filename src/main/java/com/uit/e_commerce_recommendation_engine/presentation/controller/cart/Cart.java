@@ -1,7 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.presentation.controller.cart;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Cart {
     private Map<String, Lineitem> lineitems = new HashMap<>();
@@ -14,11 +13,11 @@ public class Cart {
                 lineitem.quantity(),
                 lineitem.promotionId()
         );
-        this.lineitems.put(lineitem.productId(), item);
+        this.lineitems.put(item.getProductId(), item);
     }
 
-    public void change(List<LineItemModification> request) {
-        for (LineItemModification lineitem : request) {
+    public void change(List<LineItemModificationRequest> request) {
+        for (LineItemModificationRequest lineitem : request) {
             var item = this.lineitems.get(lineitem.getProductId());
             if (item == null)
                 throw new IllegalArgumentException("Line item does not exist");

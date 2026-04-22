@@ -28,4 +28,11 @@ public class CartController {
         this.commandHandler.remove(accountId, productId);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/items")
+    public ResponseEntity change(@CurrentAccount String accountId, @RequestBody List<LineItemModificationRequest> request) {
+        Cart cart = this.commandHandler.change(accountId, request);
+        List<LineItemModificationResponse> modified = this.mapper.toModification(cart);
+        return ResponseEntity.ok(modified);
+    }
 }

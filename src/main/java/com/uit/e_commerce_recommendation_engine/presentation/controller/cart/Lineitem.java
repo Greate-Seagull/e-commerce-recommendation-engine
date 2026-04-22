@@ -5,13 +5,25 @@ public class Lineitem{
     private int quantity;
     private String promotionId;
 
+    public String getProductId() {
+        return productId;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public String getPromotionId() {
+        return promotionId;
+    }
+
     public Lineitem(String productId, int quantity, String promotionId) {
         this.productId = productId;
         this.quantity = quantity;
         this.promotionId = promotionId;
     }
 
-    public void change(LineItemModification lineitem) {
+    public void change(LineItemModificationRequest lineitem) {
         if (lineitem.getQuantity() != null)
             this.quantity = lineitem.getQuantity()
                     .orElseThrow(() -> new IllegalArgumentException("Line item quantity cannot be null"));

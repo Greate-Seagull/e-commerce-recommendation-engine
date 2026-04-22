@@ -2,7 +2,9 @@ package com.uit.e_commerce_recommendation_engine.presentation.controller.cart;
 
 import org.mapstruct.Mapper;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface MapstructCartMapper {
-    CartModification toModification(Cart cart);
+    List<LineItemModificationResponse> toModification(Cart cart);
 }
