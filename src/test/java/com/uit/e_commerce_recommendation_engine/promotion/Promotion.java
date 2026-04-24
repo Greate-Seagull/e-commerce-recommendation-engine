@@ -1,0 +1,94 @@
+package com.uit.e_commerce_recommendation_engine.promotion;
+
+import com.uit.e_commerce_recommendation_engine.product.Product;
+
+import java.time.ZonedDateTime;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+public class Promotion {
+    private String id;
+    private String accountId;
+    private float value;
+    private PromotionType type;
+    private ZonedDateTime expiry;
+    private Set<String> products = new HashSet<>();
+
+    public String getId() {
+        return id;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public float getValue() {
+        return value;
+    }
+
+    public ZonedDateTime getExpiry() {
+        return expiry;
+    }
+
+    public static Promotion create(PromotionCreation request, String accountId) {
+        Promotion promotion = new Promotion();
+        promotion.id = UUID.randomUUID().toString();
+        promotion.accountId = accountId;
+        promotion.setDiscount(request.value(), request.type());
+        promotion.setExpiry(request.expiry());
+        return promotion;
+    }
+
+    private void setExpiry(ZonedDateTime expiry) {
+        if (expiry == null)
+            throw new IllegalArgumentException("Promotion expiry cannot be null");
+        if (expiry.isBefore(ZonedDateTime.now()))
+            throw new IllegalArgumentException("Promotion expiry cannot be before current date");
+        this.expiry = expiry;
+    }
+
+    private void setDiscount(float value, PromotionType type) {
+        switch (type) {
+            case FIXED:
+                this.setFixedValue(value);
+                break;
+            case PERCENTAGE:
+                this.setPercentageValue(value);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid promotion type");
+        }
+        this.type = type;
+    }
+
+    private void setPercentageValue(float value) {
+        if (value <= 0 || value > 1)
+            throw new IllegalArgumentException("Promotion value for percentage type must be greater than 0 and less than or equal to 1");
+        this.value = value;
+    }
+
+    private void setFixedValue(float value) {
+        if (value < 1)
+            throw new IllegalArgumentException("Promotion value for fixed type must be greater than or equal to 1");
+        this.value = value;
+    }
+
+    public boolean isOwnedBy(String accountId) {
+        return this.accountId.equals(accountId);
+    }
+
+    public int discountPrice(Product product) {
+        if (!this.canBeAppliedTo(product))
+            throw new IllegalArgumentException("Cannot discount price for non-applied to this product");
+        return switch (this.type) {
+            case FIXED -> (int) Math.max(0, product.getPrice() - value);
+            case PERCENTAGE -> (int) (product.getPrice() * (1.0 - value));
+            default -> throw new IllegalArgumentException("Invalid promotion type");
+        };
+    }
+
+    private boolean canBeAppliedTo(Product product) {
+        return this.products.contains(product.getId());
+    }
+}
