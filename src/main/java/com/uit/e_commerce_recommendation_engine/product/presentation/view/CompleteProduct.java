@@ -7,7 +7,6 @@ public record CompleteProduct(
         int price,
         float ratingScore,
         int ratingCount,
-        int sellingCount,
-        String accountId
+        int sellingCount
 ) {
 }

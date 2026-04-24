@@ -1,23 +1,22 @@
-package com.uit.e_commerce_recommendation_engine.promotion;
+package com.uit.e_commerce_recommendation_engine.promotion.infrastructure.persistence;
 
+import com.uit.e_commerce_recommendation_engine.promotion.application.port.PromotionRepository;
+import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
+import com.uit.e_commerce_recommendation_engine.promotion.infrastructure.utility.MapStructPromotionMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
 public class SpringDataPromotionRepository implements PromotionRepository {
     private final JpaPromotionRepository promotionRepo;
-    private final JpaApplyRepository applyRepo;
     private final MapStructPromotionMapper mapper;
 
     public SpringDataPromotionRepository(
             JpaPromotionRepository promotionRepo,
-            JpaApplyRepository applyRepo,
             MapStructPromotionMapper mapper
     ) {
         this.promotionRepo = promotionRepo;
-        this.applyRepo = applyRepo;
         this.mapper = mapper;
     }
 
@@ -29,19 +28,5 @@ public class SpringDataPromotionRepository implements PromotionRepository {
     @Override
     public Optional<Promotion> getById(String promotionId) {
         return this.promotionRepo.findById(promotionId).map(this.mapper::toDomain);
-    }
-
-    @Override
-    public void apply(String promotion, List<String> products) {
-        List<JpaApply> applies = products.stream()
-                .map(productId -> {
-                    JpaApply apply = new JpaApply();
-                    apply.setPromotionId(promotion);
-                    apply.setProductId(productId);
-                    return apply;
-                })
-                .toList();
-
-        this.applyRepo.saveAll(applies);
     }
 }

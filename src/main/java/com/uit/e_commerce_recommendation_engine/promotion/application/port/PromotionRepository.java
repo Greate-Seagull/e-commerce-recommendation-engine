@@ -1,10 +1,10 @@
-package com.uit.e_commerce_recommendation_engine.promotion;
+package com.uit.e_commerce_recommendation_engine.promotion.application.port;
 
-import java.util.List;
+import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
+
 import java.util.Optional;
 
 public interface PromotionRepository {
     void save(Promotion promotion);
     Optional<Promotion> getById(String promotionId);
-    void apply(String promotion, List<String> products);
 }

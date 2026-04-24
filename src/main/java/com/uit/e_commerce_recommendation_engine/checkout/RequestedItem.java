@@ -1,7 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.checkout;
 
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
-import com.uit.e_commerce_recommendation_engine.promotion.Promotion;
+import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
 
 public class RequestedItem {
     private Product product;

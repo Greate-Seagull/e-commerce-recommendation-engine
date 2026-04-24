@@ -1,9 +1,11 @@
-package com.uit.e_commerce_recommendation_engine.promotion;
+package com.uit.e_commerce_recommendation_engine.promotion.domain;
 
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
+import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionCreation;
 
 import java.time.ZonedDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,8 +29,28 @@ public class Promotion {
         return value;
     }
 
+    public PromotionType getType() {
+        return type;
+    }
+
     public ZonedDateTime getExpiry() {
         return expiry;
+    }
+
+    public Set<String> getProducts() {
+        return products;
+    }
+
+    private Promotion() {
+    }
+
+    public Promotion(String id, String accountId, float value, PromotionType type, ZonedDateTime expiry, Set<String> products) {
+        this.id = id;
+        this.accountId = accountId;
+        this.value = value;
+        this.type = type;
+        this.expiry = expiry;
+        this.products = products;
     }
 
     public static Promotion create(PromotionCreation request, String accountId) {
@@ -90,5 +112,18 @@ public class Promotion {
 
     private boolean canBeAppliedTo(Product product) {
         return this.products.contains(product.getId());
+    }
+
+    public void apply(List<Product> products, String accountId) {
+        if (!this.isOwnedBy(accountId))
+            throw new IllegalArgumentException("Promotion is owned by another account");
+
+        for (Product product : products) {
+            if (!product.isOwnedBy(accountId))
+                throw new IllegalArgumentException("Product is owned by another account");
+        }
+
+        for (Product product : products)
+            this.products.add(product.getId());
     }
 }
