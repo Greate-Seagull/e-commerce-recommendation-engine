@@ -1,9 +1,15 @@
-package com.uit.e_commerce_recommendation_engine.product;
+package com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Table(name = "products")
+@Getter
+@Setter
 public class JpaProduct {
     @Id
     private String id;

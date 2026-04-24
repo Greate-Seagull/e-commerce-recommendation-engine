@@ -1,7 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.promotion;
 
-import com.uit.e_commerce_recommendation_engine.product.Product;
-import com.uit.e_commerce_recommendation_engine.product.ProductRepository;
+import com.uit.e_commerce_recommendation_engine.product.domain.Product;
+import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 
 import java.util.List;
 

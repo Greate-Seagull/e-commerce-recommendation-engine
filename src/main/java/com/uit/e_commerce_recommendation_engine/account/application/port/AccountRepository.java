@@ -12,4 +12,6 @@ public interface AccountRepository {
     Optional<Account> getByUsername(String username);
 
     Optional<Account> getById(String accountId);
+
+    boolean existById(String accountId);
 }

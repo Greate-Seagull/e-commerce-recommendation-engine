@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.product;
+package com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

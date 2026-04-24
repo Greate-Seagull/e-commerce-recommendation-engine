@@ -1,4 +1,6 @@
-package com.uit.e_commerce_recommendation_engine.product;
+package com.uit.e_commerce_recommendation_engine.product.application.port;
+
+import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.product;
+package com.uit.e_commerce_recommendation_engine.product.presentation.view;
 
 public record ProductCreation(
         String name,

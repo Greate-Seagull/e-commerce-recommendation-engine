@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.cart;
 
-import com.uit.e_commerce_recommendation_engine.product.ProductRepository;
+import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 import com.uit.e_commerce_recommendation_engine.promotion.PromotionRepository;
 
 import java.util.List;

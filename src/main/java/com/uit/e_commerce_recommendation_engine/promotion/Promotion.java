@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.promotion;
 
-import com.uit.e_commerce_recommendation_engine.product.Product;
+import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 
 import java.time.ZonedDateTime;
 import java.util.HashSet;

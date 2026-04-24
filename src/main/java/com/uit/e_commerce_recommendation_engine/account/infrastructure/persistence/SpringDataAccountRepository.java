@@ -36,4 +36,9 @@ public class SpringDataAccountRepository implements AccountRepository {
     public Optional<Account> getById(String accountId) {
         return this.repo.findById(accountId).map(this.mapper::toDomain);
     }
+
+    @Override
+    public boolean existById(String accountId) {
+        return this.repo.existsById(accountId);
+    }
 }

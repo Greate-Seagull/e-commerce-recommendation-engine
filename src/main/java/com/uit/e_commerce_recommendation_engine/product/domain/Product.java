@@ -1,4 +1,7 @@
-package com.uit.e_commerce_recommendation_engine.product;
+package com.uit.e_commerce_recommendation_engine.product.domain;
+
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductCreation;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductModification;
 
 import java.util.UUID;
 
@@ -11,6 +14,20 @@ public class Product {
     private int ratingCount = 0;
     private int sellingCount = 0;
     private String accountId;
+
+    private Product() {
+    }
+
+    public Product(String id, String name, int price, int quantity, float ratingScore, int ratingCount, int sellingCount, String accountId) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+        this.ratingScore = ratingScore;
+        this.ratingCount = ratingCount;
+        this.sellingCount = sellingCount;
+        this.accountId = accountId;
+    }
 
     public String getId() {
         return id;
@@ -72,27 +89,24 @@ public class Product {
         this.name = name;
     }
 
-    public void update(ProductModification command) {
-        if(command.getPrice() != null)
-            this.setPrice(command.getPrice()
-                    .orElseThrow(() -> new IllegalArgumentException("Price cannot be null"))
-            );
+    public void update(ProductModification command, String accountId) {
+        if (!this.isOwnedBy(accountId))
+            throw new IllegalArgumentException("Product does not belong to this seller");
+
+        if (command.getPrice() != null)
+            this.setPrice(command.getPrice());
 
         if (command.getQuantity() != null)
-            this.setQuantity(command.getQuantity()
-                    .orElseThrow(() -> new IllegalArgumentException("Quantity cannot be null"))
-            );
+            this.setQuantity(command.getQuantity());
 
 
         float tempRatingScore = this.ratingScore;
         if (command.getRatingScore() != null)
-            tempRatingScore = command.getRatingScore()
-                    .orElseThrow(() -> new IllegalArgumentException("Rating score cannot be null"));
+            tempRatingScore = command.getRatingScore();
 
         int tempRatingCount = this.ratingCount;
         if (command.getRatingCount() != null)
-            tempRatingCount = command.getRatingCount()
-                    .orElseThrow(() -> new IllegalArgumentException("Rating count cannot be null"));
+            tempRatingCount = command.getRatingCount();
         this.setRating(tempRatingScore, tempRatingCount);
     }
 
