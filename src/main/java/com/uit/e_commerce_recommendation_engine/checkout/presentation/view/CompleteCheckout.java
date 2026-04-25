@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.checkout;
+package com.uit.e_commerce_recommendation_engine.checkout.presentation.view;
 
 import java.util.List;
 

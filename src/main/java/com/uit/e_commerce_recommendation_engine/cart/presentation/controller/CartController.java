@@ -8,10 +8,15 @@ import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CartModif
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CompleteCart;
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CompleteLineItem;
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.LineItemModification;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/cart")
@@ -26,8 +31,19 @@ public class CartController {
 
     @PostMapping
     public ResponseEntity add(@RequestBody CompleteLineItem request) {
-        this.commandHandler.add(SecurityUtils.currentAccountId(), request);
-        return ResponseEntity.noContent().build();
+        Cart cart = this.commandHandler.add(SecurityUtils.currentAccountId(), request);
+        CompleteCart complete = this.mapper.toComplete(cart);
+
+        Link removeItemLink = linkTo(
+                methodOn(CartController.class).remove(request.productId()))
+                .withRel("removeItem");
+        Link changeItemLink = linkTo(
+                methodOn(CartController.class).change(null))
+                .withRel("changeItem");
+        EntityModel<CompleteCart> resource = EntityModel.of(complete);
+        resource.add(removeItemLink, changeItemLink);
+
+        return ResponseEntity.ok(resource);
     }
 
     @DeleteMapping("/{productId}")

@@ -1,7 +1,5 @@
 package com.uit.e_commerce_recommendation_engine.cart.application.port;
 
-//import com.uit.e_commerce_recommendation_engine.checkout.CheckoutCart;
-
 import com.uit.e_commerce_recommendation_engine.cart.domain.Cart;
 
 public interface CartRepository {
@@ -11,5 +9,5 @@ public interface CartRepository {
 
     void remove(String accountId, String productId);
 
-//    CheckoutCart getForCheckoutByAccount(String accountId);
+    void clear(String accountId);
 }

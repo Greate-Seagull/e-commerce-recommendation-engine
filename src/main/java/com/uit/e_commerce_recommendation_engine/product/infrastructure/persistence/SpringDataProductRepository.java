@@ -5,6 +5,7 @@ import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,5 +32,10 @@ public class SpringDataProductRepository implements ProductRepository {
     @Override
     public List<Product> getManyById(List<String> productIds) {
         return this.repo.findAllById(productIds).stream().map(this.mapper::toDomain).toList();
+    }
+
+    @Override
+    public void saveMany(Collection<Product> products) {
+        this.repo.saveAll(products.stream().map(this.mapper::toJpa).toList());
     }
 }

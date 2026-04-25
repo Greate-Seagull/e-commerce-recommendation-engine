@@ -23,7 +23,7 @@ public class CartCommandHandler {
         this.promotionRepo = promotionRepo;
     }
 
-    public void add(String accountId, CompleteLineItem request) {
+    public Cart add(String accountId, CompleteLineItem request) {
         this.productRepo.getById(request.productId())
                 .orElseThrow(() -> new RuntimeException("Product does not exist"));
 
@@ -34,6 +34,7 @@ public class CartCommandHandler {
         Cart cart = this.cartRepo.getByAccount(accountId);
         cart.add(request);
         this.cartRepo.save(cart);
+        return cart;
     }
 
     public void remove(String accountId, String productId) {
@@ -42,7 +43,7 @@ public class CartCommandHandler {
 
     public Cart change(String accountId, List<LineItemModification> request) {
         for(var item: request)
-            if(item.getPromotionId() != null)
+            if(item.isPromotionPresent())
                 this.promotionRepo.getById(item.getPromotionId())
                         .orElseThrow(() -> new RuntimeException(String.format("Promotion does not exist for product %s", item.getProductId())));
 

@@ -1,5 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.cart.presentation.view;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -23,5 +24,10 @@ public class LineItemModification {
         if (promotionId == null)
             promotionId = "";
         this.promotionId = promotionId;
+    }
+
+    @JsonIgnore
+    public boolean isPromotionPresent() {
+        return !(promotionId == null || promotionId.isBlank());
     }
 }

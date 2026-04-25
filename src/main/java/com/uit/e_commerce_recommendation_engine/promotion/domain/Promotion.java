@@ -101,8 +101,10 @@ public class Promotion {
     }
 
     public int discountPrice(Product product) {
-        if (!this.canBeAppliedTo(product))
-            throw new IllegalArgumentException("Cannot discount price for non-applied to this product");
+        if (this.isExpired())
+            throw new IllegalArgumentException(String.format("Promotion %s has expired", this.getId()));
+        if (!this.canBeAppliedTo(product.getId()))
+            throw new IllegalArgumentException(String.format("Promotion %s cannot be applied to product %s", this.getId(), product.getId()));
         return switch (this.type) {
             case FIXED -> (int) Math.max(0, product.getPrice() - value);
             case PERCENTAGE -> (int) (product.getPrice() * (1.0 - value));
@@ -110,8 +112,12 @@ public class Promotion {
         };
     }
 
-    private boolean canBeAppliedTo(Product product) {
-        return this.products.contains(product.getId());
+    public boolean canBeAppliedTo(String product) {
+        return this.products.contains(product);
+    }
+
+    private boolean isExpired() {
+        return this.expiry.isBefore(ZonedDateTime.now());
     }
 
     public void apply(List<Product> products, String accountId) {

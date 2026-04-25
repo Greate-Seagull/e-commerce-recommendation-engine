@@ -72,8 +72,8 @@ public class Product {
     }
 
     private void setQuantity(int quantity) {
-        if (quantity < 1)
-            throw new IllegalArgumentException("Quantity must be greater than 0");
+        if (quantity < 0)
+            throw new IllegalArgumentException("Quantity cannot be negative");
         this.quantity = quantity;
     }
 
@@ -97,7 +97,7 @@ public class Product {
             this.setPrice(command.getPrice());
 
         if (command.getQuantity() != null)
-            this.setQuantity(command.getQuantity());
+            this.importQuantity(command.getQuantity());
 
 
         float tempRatingScore = this.ratingScore;
@@ -108,6 +108,12 @@ public class Product {
         if (command.getRatingCount() != null)
             tempRatingCount = command.getRatingCount();
         this.setRating(tempRatingScore, tempRatingCount);
+    }
+
+    private void importQuantity(int quantity) {
+        if (quantity < 1)
+            throw new IllegalArgumentException("Imported quantity must be greater than 0");
+        this.quantity = quantity;
     }
 
     private void setRating(float tempRatingScore, int tempRatingCount) {
@@ -137,5 +143,14 @@ public class Product {
 
     public boolean isEnough(int quantity) {
         return this.quantity >= quantity;
+    }
+
+    public void take(int quantity) {
+        if (quantity < 0)
+            throw new IllegalArgumentException("Requested quantity cannot be negative");
+        if (!this.isEnough(quantity))
+            throw new IllegalArgumentException(String.format("Product %s is not enough for %d", this.getId(), quantity));
+        this.quantity -= quantity;
+        this.sellingCount += quantity;
     }
 }

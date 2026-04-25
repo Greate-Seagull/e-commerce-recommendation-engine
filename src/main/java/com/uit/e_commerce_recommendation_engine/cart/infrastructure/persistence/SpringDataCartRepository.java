@@ -29,4 +29,9 @@ public class SpringDataCartRepository implements CartRepository {
     public void remove(String accountId, String productId) {
         this.repo.deleteById(new JpaCartItemId(accountId, productId));
     }
+
+    @Override
+    public void clear(String accountId) {
+        this.repo.deleteAllById_AccountId(accountId);
+    }
 }

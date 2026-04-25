@@ -8,4 +8,6 @@ public interface JpaCartRepository extends JpaRepository<JpaCartItem, JpaCartIte
     void deleteById(String accountId, String productId);
 
     Collection<JpaCartItem> findAllById_AccountId(String accountId);
+
+    void deleteAllById_AccountId(String accountId);
 }

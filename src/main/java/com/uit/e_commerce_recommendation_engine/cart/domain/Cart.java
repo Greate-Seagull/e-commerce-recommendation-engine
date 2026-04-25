@@ -11,11 +11,15 @@ public class Cart {
     private Map<String, LineItem> items = new HashMap<>();
 
     public String getAccountId() {
-        return accountId;
+        return this.accountId;
     }
 
     public Map<String, LineItem> getItems() {
-        return items;
+        return this.items;
+    }
+
+    public List<LineItem> getLineItems() {
+        return Collections.unmodifiableList(this.items.values().stream().toList());
     }
 
     public Cart() {
