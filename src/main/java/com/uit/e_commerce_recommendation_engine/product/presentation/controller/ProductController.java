@@ -1,6 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
 
 import com.uit.e_commerce_recommendation_engine.account.presentation.utility.CurrentAccount;
+import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
@@ -29,10 +30,9 @@ public class ProductController {
     @PostMapping
     @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity submit(
-            @Parameter(hidden = true) @CurrentAccount String accountId,
             @RequestBody ProductCreation request
     ) {
-        Product product = this.commandHandler.submit(accountId, request);
+        Product product = this.commandHandler.submit(SecurityUtils.currentAccountId(), request);
         CompleteProduct complete = this.mapper.toComplete(product);
 
         URI location = ServletUriComponentsBuilder
@@ -49,11 +49,10 @@ public class ProductController {
     @PatchMapping("/{productId}")
     @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity update(
-            @Parameter(hidden = true) @CurrentAccount String accountId,
             @PathVariable String productId,
             @RequestBody ProductModification request
     ) {
-        Product product = this.commandHandler.update(accountId, productId, request);
+        Product product = this.commandHandler.update(SecurityUtils.currentAccountId(), productId, request);
         ProductModification modification = this.mapper.toModification(product);
 
         return ResponseEntity.ok(modification);

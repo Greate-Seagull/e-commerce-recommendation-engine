@@ -1,6 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.account.presentation.controller;
 
 import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
+import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountCreation;
 import com.uit.e_commerce_recommendation_engine.account.presentation.utility.CurrentAccount;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,8 +35,8 @@ public class AuthenticationController {
 
     @PostMapping("/authorize-seller")
     @PreAuthorize("hasRole('BUYER')")
-    public ResponseEntity authorizeSeller(@Parameter(hidden = true) @CurrentAccount String accountId) {
-        String token = this.commandHandler.authorizeSeller(accountId);
+    public ResponseEntity authorizeSeller() {
+        String token = this.commandHandler.authorizeSeller(SecurityUtils.currentAccountId());
         return ResponseEntity.ok(token);
     }
 }

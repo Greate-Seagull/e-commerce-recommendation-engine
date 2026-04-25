@@ -1,10 +1,17 @@
-package com.uit.e_commerce_recommendation_engine.cart;
+package com.uit.e_commerce_recommendation_engine.cart.application.command;
 
+import com.uit.e_commerce_recommendation_engine.cart.application.port.CartRepository;
+import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CompleteLineItem;
+import com.uit.e_commerce_recommendation_engine.cart.presentation.view.LineItemModification;
+import com.uit.e_commerce_recommendation_engine.cart.domain.Cart;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 import com.uit.e_commerce_recommendation_engine.promotion.application.port.PromotionRepository;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
+//@Transactional
 public class CartCommandHandler {
     private final CartRepository cartRepo;
     private final ProductRepository productRepo;
@@ -30,13 +37,15 @@ public class CartCommandHandler {
     }
 
     public void remove(String accountId, String productId) {
-        Cart cart = this.cartRepo.getByAccount(accountId);
-        if (!cart.canRemove(productId))
-            return;
         this.cartRepo.remove(accountId, productId);
     }
 
-    public Cart change(String accountId, List<LineItemModificationRequest> request) {
+    public Cart change(String accountId, List<LineItemModification> request) {
+        for(var item: request)
+            if(item.getPromotionId() != null)
+                this.promotionRepo.getById(item.getPromotionId())
+                        .orElseThrow(() -> new RuntimeException(String.format("Promotion does not exist for product %s", item.getProductId())));
+
         Cart cart = this.cartRepo.getByAccount(accountId);
         cart.change(request);
         this.cartRepo.save(cart);

@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.checkout;
 
-import com.uit.e_commerce_recommendation_engine.cart.CartRepository;
+import com.uit.e_commerce_recommendation_engine.cart.application.port.CartRepository;
 
 public class CheckoutCommandHandler {
     private final CartRepository cartRepo;

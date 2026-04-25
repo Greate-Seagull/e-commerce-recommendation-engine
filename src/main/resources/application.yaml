@@ -10,5 +10,5 @@ spring:
         expiry: 24
     password:
         strength: 12
-    hibernate:
+    jpa:
         show-sql: true
