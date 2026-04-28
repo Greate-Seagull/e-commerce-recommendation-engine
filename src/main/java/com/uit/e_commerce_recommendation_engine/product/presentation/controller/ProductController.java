@@ -1,14 +1,16 @@
 package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.account.presentation.utility.CurrentAccount;
 import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProductRepository;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.ProductSpec;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.CompleteProduct;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductCreation;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductModification;
-import io.swagger.v3.oas.annotations.Parameter;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -20,10 +22,16 @@ import java.net.URI;
 @RequestMapping("/products")
 public class ProductController {
     private final ProductCommandHandler commandHandler;
+    private final JpaProductRepository queryHandler;
     private final MapstructProductMapper mapper;
 
-    public ProductController(ProductCommandHandler commandHandler, MapstructProductMapper mapper) {
+    public ProductController(
+            ProductCommandHandler commandHandler,
+            JpaProductRepository queryHandler,
+            MapstructProductMapper mapper
+    ) {
         this.commandHandler = commandHandler;
+        this.queryHandler = queryHandler;
         this.mapper = mapper;
     }
 
@@ -56,5 +64,15 @@ public class ProductController {
         ProductModification modification = this.mapper.toModification(product);
 
         return ResponseEntity.ok(modification);
+    }
+
+    @GetMapping
+    public ResponseEntity search(
+            @ModelAttribute ProductQuery query,
+            Pageable pageable
+    ) {
+        Page<JpaProduct> products = this.queryHandler.findAll(ProductSpec.from(query), pageable);
+        Page<SummarizedProduct> mapped = products.map(this.mapper::toSummarized);
+        return ResponseEntity.ok(SearchResponse.from(mapped, pageable));
     }
 }

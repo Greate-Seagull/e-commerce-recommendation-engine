@@ -12,3 +12,8 @@ spring:
         strength: 12
     jpa:
         show-sql: true
+
+logging:
+    level:
+        org.springframework.security: DEBUG
+        org.springframework.web: DEBUG

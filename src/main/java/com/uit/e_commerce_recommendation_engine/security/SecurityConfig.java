@@ -1,8 +1,9 @@
-package com.uit.e_commerce_recommendation_engine.account.infrastructure.config;
+package com.uit.e_commerce_recommendation_engine.security;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -22,8 +23,12 @@ import javax.crypto.spec.SecretKeySpec;
 @EnableMethodSecurity
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {
-            "/auth/**",
+            "/auth/sign-up",
+            "/auth/sign-in",
             "/v3/**", "/swagger-ui/**"
+    };
+    private final String[] GET_PUBLIC_ENDPOINTS = {
+            "/products"
     };
 
     @Value("${spring.token.secret}")
@@ -37,6 +42,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                                .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
                                 .anyRequest().authenticated()
                 )
 
