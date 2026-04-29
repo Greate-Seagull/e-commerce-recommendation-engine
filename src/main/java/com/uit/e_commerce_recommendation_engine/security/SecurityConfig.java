@@ -28,7 +28,8 @@ public class SecurityConfig {
             "/v3/**", "/swagger-ui/**"
     };
     private final String[] GET_PUBLIC_ENDPOINTS = {
-            "/products"
+            "/products",
+            "/products/**"
     };
 
     @Value("${spring.token.secret}")

@@ -23,15 +23,18 @@ import java.net.URI;
 public class ProductController {
     private final ProductCommandHandler commandHandler;
     private final JpaProductRepository queryHandler;
+    private final JpaProductProjection projection;
     private final MapstructProductMapper mapper;
 
     public ProductController(
             ProductCommandHandler commandHandler,
             JpaProductRepository queryHandler,
+            JpaProductProjection projection,
             MapstructProductMapper mapper
     ) {
         this.commandHandler = commandHandler;
         this.queryHandler = queryHandler;
+        this.projection = projection;
         this.mapper = mapper;
     }
 
@@ -74,5 +77,24 @@ public class ProductController {
         Page<JpaProduct> products = this.queryHandler.findAll(ProductSpec.from(query), pageable);
         Page<SummarizedProduct> mapped = products.map(this.mapper::toSummarized);
         return ResponseEntity.ok(SearchResponse.from(mapped, pageable));
+    }
+
+    @GetMapping("/best-sellers")
+    public ResponseEntity bestSellers(
+            @Value("${app.product.popularity.decay}") Float decay,
+            Pageable pageable
+    ) {
+        Page<BestSellingProduct> bestSellers = this.projection.findBestSellers(decay, pageable);
+        return ResponseEntity.ok(SearchResponse.from(bestSellers, pageable));
+    }
+
+    @GetMapping("/hot-sales")
+    public ResponseEntity hotSales(
+            int discountWeight,
+            int urgencyWeight,
+            Pageable pageable
+    ) {
+        Page<HotSaleProduct> hotSales = this.projection.findHotSales(discountWeight, urgencyWeight, pageable);
+        return ResponseEntity.ok(SearchResponse.from(hotSales, pageable));
     }
 }

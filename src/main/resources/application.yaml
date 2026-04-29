@@ -17,3 +17,8 @@ logging:
     level:
         org.springframework.security: DEBUG
         org.springframework.web: DEBUG
+
+app:
+    product:
+        popularity:
+            decay: 0.9

@@ -6,6 +6,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.ZonedDateTime;
+
 @Entity
 @Table(name = "products")
 @Getter
@@ -20,4 +22,5 @@ public class JpaProduct {
     private int ratingCount = 0;
     private int sellingCount = 0;
     private String accountId;
+    private ZonedDateTime createdAt;
 }

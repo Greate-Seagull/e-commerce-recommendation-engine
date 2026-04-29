@@ -3,6 +3,7 @@ package com.uit.e_commerce_recommendation_engine.product.domain;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductCreation;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductModification;
 
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 public class Product {
@@ -14,11 +15,12 @@ public class Product {
     private int ratingCount = 0;
     private int sellingCount = 0;
     private String accountId;
+    private ZonedDateTime createdAt = ZonedDateTime.now();
 
     private Product() {
     }
 
-    public Product(String id, String name, int price, int quantity, float ratingScore, int ratingCount, int sellingCount, String accountId) {
+    public Product(String id, String name, int price, int quantity, float ratingScore, int ratingCount, int sellingCount, String accountId, ZonedDateTime createdAt) {
         this.id = id;
         this.name = name;
         this.price = price;
@@ -27,6 +29,7 @@ public class Product {
         this.ratingCount = ratingCount;
         this.sellingCount = sellingCount;
         this.accountId = accountId;
+        this.createdAt = createdAt;
     }
 
     public String getId() {
@@ -59,6 +62,10 @@ public class Product {
 
     public String getAccountId() {
         return accountId;
+    }
+
+    public ZonedDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public static Product create(ProductCreation command, String accountId) {
