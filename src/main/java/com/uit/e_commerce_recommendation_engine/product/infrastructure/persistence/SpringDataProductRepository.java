@@ -38,4 +38,9 @@ public class SpringDataProductRepository implements ProductRepository {
     public void saveMany(Collection<Product> products) {
         this.repo.saveAll(products.stream().map(this.mapper::toJpa).toList());
     }
+
+    @Override
+    public void deleteById(String id) {
+        this.repo.deleteById(id);
+    }
 }

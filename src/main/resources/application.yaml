@@ -5,20 +5,32 @@ spring:
         url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine
         username: postgres
         password: root
-    token:
-        secret: 1e39c3f5b7b3f1fc8ddeaaa8e3c2654f9a5d2a43b26310056b4218c33cda29b5
-        expiry: 24
     password:
         strength: 12
     jpa:
         show-sql: true
+    ai:
+        ollama:
+            embedding:
+                options:
+                    model: bge-m3
+        vectorstore:
+            pgvector:
+                table-name: product_embeddings
+                initialize-schema: true
+                distance-type: COSINE_DISTANCE
+                index-type: HNSW
 
 logging:
     level:
         org.springframework.security: DEBUG
         org.springframework.web: DEBUG
+        com.uit.e_commerce_recommendation_engine: DEBUG
 
 app:
+    token:
+        secret: 1e39c3f5b7b3f1fc8ddeaaa8e3c2654f9a5d2a43b26310056b4218c33cda29b5
+        expiry: 24
     product:
         popularity:
             decay: 0.9

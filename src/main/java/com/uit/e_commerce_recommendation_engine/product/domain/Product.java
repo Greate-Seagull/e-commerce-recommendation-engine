@@ -6,7 +6,7 @@ import com.uit.e_commerce_recommendation_engine.product.presentation.view.Produc
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
-public class Product {
+public class Product extends Aggregate{
     private String id;
     private String name;
     private int price;
@@ -15,7 +15,7 @@ public class Product {
     private int ratingCount = 0;
     private int sellingCount = 0;
     private String accountId;
-    private ZonedDateTime createdAt = ZonedDateTime.now();
+    private ZonedDateTime createdAt;
 
     private Product() {
     }
@@ -71,10 +71,15 @@ public class Product {
     public static Product create(ProductCreation command, String accountId) {
         Product product = new Product();
         product.id = UUID.randomUUID().toString();
+        product.createdAt = ZonedDateTime.now();
         product.accountId = accountId;
         product.setName(command.name());
         product.setPrice(command.price());
         product.setQuantity(command.quantity());
+
+        product.apply(new ProductSubmitted(
+                product.id
+        ));
         return product;
     }
 
@@ -97,8 +102,7 @@ public class Product {
     }
 
     public void update(ProductModification command, String accountId) {
-        if (!this.isOwnedBy(accountId))
-            throw new IllegalArgumentException("Product does not belong to this seller");
+        validateOwnership(accountId);
 
         if (command.getPrice() != null)
             this.setPrice(command.getPrice());
@@ -159,5 +163,17 @@ public class Product {
             throw new IllegalArgumentException(String.format("Product %s is not enough for %d", this.getId(), quantity));
         this.quantity -= quantity;
         this.sellingCount += quantity;
+    }
+
+    public void removeBy(String accountId) {
+        validateOwnership(accountId);
+        this.apply(new ProductRemoved(
+                this.id
+        ));
+    }
+
+    private void validateOwnership(String accountId) {
+        if (!this.isOwnedBy(accountId))
+            throw new IllegalArgumentException("Product does not belong to this seller");
     }
 }

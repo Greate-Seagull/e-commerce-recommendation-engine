@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.promotion.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.promotion.application.command.PromotionCommandHandler;
 import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
 import com.uit.e_commerce_recommendation_engine.promotion.infrastructure.utility.MapStructPromotionMapper;
@@ -35,7 +35,7 @@ public class PromotionController {
     public ResponseEntity create(
             @RequestBody PromotionCreation request
     ) {
-        Promotion promotion = this.commandHandler.create(SecurityUtils.currentAccountId(), request);
+        Promotion promotion = this.commandHandler.create(SecurityUtils.getRequiredAccountId(), request);
         CompletePromotion complete = this.mapper.toComplete(promotion);
 
         URI location = ServletUriComponentsBuilder
@@ -59,7 +59,7 @@ public class PromotionController {
             @PathVariable String promotionId,
             @RequestBody List<String> products
     ){
-        this.commandHandler.apply(SecurityUtils.currentAccountId(), promotionId, products);
+        this.commandHandler.apply(SecurityUtils.getRequiredAccountId(), promotionId, products);
         return ResponseEntity.noContent().build();
     }
 }

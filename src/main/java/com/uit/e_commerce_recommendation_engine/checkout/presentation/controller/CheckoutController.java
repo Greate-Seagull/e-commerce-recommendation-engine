@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.checkout.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.utility.MapstructCheckoutMapper;
 import com.uit.e_commerce_recommendation_engine.checkout.application.command.CheckoutCommandHandler;
 import com.uit.e_commerce_recommendation_engine.checkout.domain.Checkout;
@@ -26,7 +26,7 @@ public class CheckoutController {
 
     @PostMapping
     public ResponseEntity checkout() {
-        Checkout checkout = this.commandHandler.checkout(SecurityUtils.currentAccountId());
+        Checkout checkout = this.commandHandler.checkout(SecurityUtils.getRequiredAccountId());
         CompleteCheckout complete = this.mapper.toComplete(checkout);
 
         URI location = ServletUriComponentsBuilder

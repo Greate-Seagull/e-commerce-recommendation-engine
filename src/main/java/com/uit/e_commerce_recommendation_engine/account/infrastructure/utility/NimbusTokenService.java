@@ -15,9 +15,9 @@ import java.util.Set;
 
 @Component
 public class NimbusTokenService implements TokenService {
-    @Value("${spring.token.secret}")
+    @Value("${app.token.secret}")
     private String secret;
-    @Value("${spring.token.expiry}")
+    @Value("${app.token.expiry}")
     private int expiryInHour;
 
     @Override

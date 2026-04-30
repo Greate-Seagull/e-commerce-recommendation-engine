@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.product.presentation.view;
 
 public interface HotSaleProduct {
     String getId();

@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.cart.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.account.presentation.utility.SecurityUtils;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.cart.application.command.CartCommandHandler;
 import com.uit.e_commerce_recommendation_engine.cart.domain.Cart;
 import com.uit.e_commerce_recommendation_engine.cart.infrastructure.utility.MapstructCartMapper;
@@ -31,7 +31,7 @@ public class CartController {
 
     @PostMapping
     public ResponseEntity add(@RequestBody CompleteLineItem request) {
-        Cart cart = this.commandHandler.add(SecurityUtils.currentAccountId(), request);
+        Cart cart = this.commandHandler.add(SecurityUtils.getRequiredAccountId(), request);
         CompleteCart complete = this.mapper.toComplete(cart);
 
         Link removeItemLink = linkTo(
@@ -48,20 +48,20 @@ public class CartController {
 
     @DeleteMapping("/{productId}")
     public ResponseEntity remove(@PathVariable String productId) {
-        this.commandHandler.remove(SecurityUtils.currentAccountId(), productId);
+        this.commandHandler.remove(SecurityUtils.getRequiredAccountId(), productId);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/items")
     public ResponseEntity change(@RequestBody List<LineItemModification> request) {
-        Cart cart = this.commandHandler.change(SecurityUtils.currentAccountId(), request);
+        Cart cart = this.commandHandler.change(SecurityUtils.getRequiredAccountId(), request);
         CartModification modified = this.mapper.toModification(cart);
         return ResponseEntity.ok(modified.items());
     }
 
     @GetMapping
     public ResponseEntity get() {
-        Cart cart = this.commandHandler.get(SecurityUtils.currentAccountId());
+        Cart cart = this.commandHandler.get(SecurityUtils.getRequiredAccountId());
         CompleteCart complete = this.mapper.toComplete(cart);
         return ResponseEntity.ok(complete.items());
     }

@@ -1,6 +1,7 @@
-package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
+package com.uit.e_commerce_recommendation_engine.product.infrastructure.projection;
 
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.HotSaleProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.BestSellingProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.SummarizedProduct;
 import org.springframework.data.domain.Page;
@@ -8,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface JpaProductProjection extends Repository<JpaProduct, String> {
 
@@ -50,4 +53,6 @@ public interface JpaProductProjection extends Repository<JpaProduct, String> {
                 """,
             nativeQuery = true)
     Page<HotSaleProduct> findHotSales(@Param("discountWeight") int discountWeight, @Param("urgencyWeight") int urgencyWeight, Pageable pageable);
+
+    Page<SummarizedProduct> getManySummarizedByIdIn(List<String> productIds, Pageable pageable);
 }

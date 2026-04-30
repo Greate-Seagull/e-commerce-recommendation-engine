@@ -32,7 +32,7 @@ public class SecurityConfig {
             "/products/**"
     };
 
-    @Value("${spring.token.secret}")
+    @Value("${app.token.secret}")
     private String secret;
 
     @Bean

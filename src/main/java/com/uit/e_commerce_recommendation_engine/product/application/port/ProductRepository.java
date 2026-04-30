@@ -11,4 +11,6 @@ public interface ProductRepository {
     Optional<Product> getById(String productId);
     List<Product> getManyById(List<String> productIds);
     void saveMany(Collection<Product> products);
+
+    void deleteById(String id);
 }
