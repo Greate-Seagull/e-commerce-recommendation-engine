@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine.product.application.command;
+package com.uit.e_commerce_recommendation_engine.product.application.port;
 
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.application.query.SimilarProductQuery;

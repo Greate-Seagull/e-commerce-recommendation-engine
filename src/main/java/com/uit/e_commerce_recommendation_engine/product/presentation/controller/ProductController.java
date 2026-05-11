@@ -127,7 +127,22 @@ public class ProductController {
             ) Pageable pageable
     ) {
         var accountId = SecurityUtils.getAccountId();
-        Page<SummarizedProduct> products = this.queryHandler.getSimilar(accountId, productId, pageable);
+        var products = this.queryHandler.getSimilar(accountId, productId, pageable);
         return ResponseEntity.ok(SearchResponse.from(products, pageable));
+    }
+
+    @GetMapping("/discovery")
+    public ResponseEntity discover(
+            Pageable pageable
+    ) {
+        var accountId = SecurityUtils.getAccountId();
+        var products = this.queryHandler.discover(accountId, pageable);
+        return ResponseEntity.ok(DiscoveryResponse.from(products, pageable));
+    }
+
+    @PostMapping("refresh-recommendations")
+    public ResponseEntity refreshRecommendations() {
+        this.commandHandler.buildRecommendations();
+        return ResponseEntity.noContent().build();
     }
 }

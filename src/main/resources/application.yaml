@@ -1,14 +1,33 @@
 spring:
     application:
         name: e-commerce-recommendation-engine
+    main:
+        allow-bean-definition-overriding: true
+    servlet:
+        multipart:
+            max-file-size: 10MB
+            max-request-size: 10MB
+            file-size-threshold: 2KB
     datasource:
-        url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine
+        url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine?reWriteBatchedInserts=true
         username: postgres
         password: root
     password:
         strength: 12
     jpa:
-        show-sql: true
+        show-sql: false
+        properties:
+            hibernate:
+#                generate_statistics: true
+                order_inserts: true
+                order_updates: true
+                jdbc:
+                    batch_size: 500
+#                session:
+#                    events:
+#                        log:
+#                            session:
+#                                metrics: true
     ai:
         ollama:
             embedding:
@@ -20,11 +39,19 @@ spring:
                 initialize-schema: true
                 distance-type: COSINE_DISTANCE
                 index-type: HNSW
+    batch:
+        jdbc:
+            initialize-schema: always
 
 logging:
     level:
         org.springframework.security: DEBUG
         org.springframework.web: DEBUG
+        org.hibernate.stat: DEBUG
+        org.hibernate.engine.transaction.internal: DEBUG
+#        org.hibernate.SQL: DEBUG
+#        org.hibernate.orm.jdbc.batch: TRACE          # log batching
+#        org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO
         com.uit.e_commerce_recommendation_engine: DEBUG
 
 app:

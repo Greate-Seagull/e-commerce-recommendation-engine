@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.UUID;
 
 public class Checkout {
-    private final String id;
-    private final String accountId;
-    private final List<BoughtItem> items;
-    private final int total;
+    private String id;
+    private String accountId;
+    private List<BoughtItem> items;
+    private int total;
 
     public String getId() {
         return id;
@@ -25,10 +25,21 @@ public class Checkout {
         return total;
     }
 
-    public Checkout(List<BoughtItem> items, int total, String accountId) {
-        this.id = UUID.randomUUID().toString();
+    public Checkout(String id, String accountId, List<BoughtItem> items, int total) {
+        this.id = id;
         this.accountId = accountId;
         this.items = items;
         this.total = total;
+    }
+
+    private Checkout() {}
+
+    public static Checkout create(List<BoughtItem> items, int total, String accountId) {
+        var checkout = new Checkout();
+        checkout.id = UUID.randomUUID().toString();
+        checkout.accountId = accountId;
+        checkout.items = items;
+        checkout.total = total;
+        return checkout;
     }
 }

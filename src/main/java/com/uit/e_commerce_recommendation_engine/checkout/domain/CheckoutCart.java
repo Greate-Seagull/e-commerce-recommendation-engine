@@ -25,7 +25,7 @@ public class CheckoutCart {
             total += order.total();
         }
 
-        return new Checkout(
+        return Checkout.create(
             boughtItems, total, accountId
         );
     }

@@ -32,4 +32,6 @@ public interface MapstructCheckoutMapper {
         }
     }
     JpaBoughtItem toJpaItem(String checkoutId, BoughtItem item);
+
+    Checkout toDomain(JpaCheckout jpaCheckout);
 }

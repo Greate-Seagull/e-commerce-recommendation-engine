@@ -1,4 +1,4 @@
-package com.uit.e_commerce_recommendation_engine;
+package com.uit.e_commerce_recommendation_engine.web;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.vector;
 
-import com.uit.e_commerce_recommendation_engine.product.application.command.ProductVectorRepository;
+import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.application.query.SimilarProductQuery;
 import org.springframework.ai.document.Document;

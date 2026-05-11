@@ -1,9 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.account.domain;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class Account {
     private String id;
@@ -27,6 +24,13 @@ public class Account {
         account.grant(Role.BUYER);
         account.setUsername(username);
         account.password = hashed;
+        return account;
+    }
+
+    public static Account requestFor(String username, String hashed, List<String> roles) {
+        Account account = create(username, hashed);
+        for(var role: roles)
+            account.grant(Role.from(role));
         return account;
     }
 

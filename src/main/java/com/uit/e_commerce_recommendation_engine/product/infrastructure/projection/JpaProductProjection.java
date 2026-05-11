@@ -3,8 +3,10 @@ package com.uit.e_commerce_recommendation_engine.product.infrastructure.projecti
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.HotSaleProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.BestSellingProduct;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.SummarizedProduct;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -54,5 +56,12 @@ public interface JpaProductProjection extends Repository<JpaProduct, String> {
             nativeQuery = true)
     Page<HotSaleProduct> findHotSales(@Param("discountWeight") int discountWeight, @Param("urgencyWeight") int urgencyWeight, Pageable pageable);
 
-    Page<SummarizedProduct> getManySummarizedByIdIn(List<String> productIds, Pageable pageable);
+    Page<JpaSummarizedProduct> getManySummarizedByIdIn(List<String> productIds, Pageable pageable);
+
+    @Query(value = "SELECT id, name, quantity, price, rating_score, rating_count, selling_count " +
+            "FROM products " +
+            "WHERE id NOT IN :excluded " +
+            "ORDER BY RANDOM()",
+        nativeQuery = true)
+    Page<JpaSummarizedProduct> getManyRandomSummarizedByExcluding(@Param("excluded") List<String> excluded, PageRequest remainingPageable);
 }

@@ -5,6 +5,7 @@ import com.uit.e_commerce_recommendation_engine.account.domain.Account;
 import com.uit.e_commerce_recommendation_engine.account.infrastructure.utility.MapstructAccountMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -40,5 +41,13 @@ public class SpringDataAccountRepository implements AccountRepository {
     @Override
     public boolean existById(String accountId) {
         return this.repo.existsById(accountId);
+    }
+
+    @Override
+    public void saveAll(List<Account> accounts) {
+        List<JpaAccount> rows = accounts.parallelStream()
+                .map(this.mapper::toJpa)
+                .toList();
+        this.repo.saveAll(rows);
     }
 }
