@@ -1,10 +1,9 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.projection;
 
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.HotSaleProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.BestSellingProduct;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.HotSaleProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.SummarizedProduct;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

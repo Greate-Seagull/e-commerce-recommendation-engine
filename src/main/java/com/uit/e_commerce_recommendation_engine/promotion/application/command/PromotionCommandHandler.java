@@ -1,11 +1,11 @@
 package com.uit.e_commerce_recommendation_engine.promotion.application.command;
 
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
-import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
+import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.promotion.application.port.PromotionRepository;
-import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionCreation;
 import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
+import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionCreation;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

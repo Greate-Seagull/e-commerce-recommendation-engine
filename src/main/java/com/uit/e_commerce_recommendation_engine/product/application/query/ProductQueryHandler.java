@@ -1,10 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.product.application.query;
 
-import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
+import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.projection.JpaCheckoutProjection;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
+import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaProductProjection;
-import com.uit.e_commerce_recommendation_engine.checkout.application.query.JpaCheckoutProjection;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaRecommendationProjection;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.vector.JpaRecommendation;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;

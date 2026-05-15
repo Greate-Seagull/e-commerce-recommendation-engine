@@ -1,9 +1,9 @@
 package com.uit.e_commerce_recommendation_engine.account.infrastructure.config;
 
 import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
-import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.domain.Account;
+import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
 import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
@@ -50,15 +50,18 @@ public class SpringBatchUploadAccountsConfig {
         return operator;
     }
 
-    @Bean
-    Job uploadJob(JobRepository jobRepository, Step uploadStep) {
+    @Bean(name = "uploadJob")
+    Job uploadJob(
+            JobRepository jobRepository,
+            @Qualifier("uploadStep") Step uploadStep
+    ) {
         return new JobBuilder("upload-job", jobRepository)
                 .start(uploadStep)
                 .listener(cleanUpListener())
                 .build();
     }
 
-    @Bean
+    @Bean(name = "uploadStep")
     Step uploadStep(JobRepository jobRepository,
                     ItemReader<AccountUpload> reader,
                     ItemWriter<Account> writer,

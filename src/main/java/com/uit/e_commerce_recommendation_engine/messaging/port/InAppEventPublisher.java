@@ -1,7 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.messaging.port;
 
 import com.uit.e_commerce_recommendation_engine.product.domain.DomainEvent;
-import com.uit.e_commerce_recommendation_engine.product.domain.ProductRemoved;
 
 import java.util.List;
 

@@ -12,6 +12,7 @@ spring:
         url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine?reWriteBatchedInserts=true
         username: postgres
         password: root
+        driver-class-name: org.postgresql.Driver
     password:
         strength: 12
     jpa:
@@ -42,6 +43,20 @@ spring:
     batch:
         jdbc:
             initialize-schema: always
+        job:
+            enabled: false
+#    kafka:
+#        bootstrap-servers: localhost:9092
+#        producer:
+#            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#            value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+#        consumer:
+#            group-id: recommendation-service
+#            key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#            value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#            auto-offset-reset: latest
+#            properties:
+#                spring.json.trusted.packages: "*"
 
 logging:
     level:
@@ -61,3 +76,13 @@ app:
     product:
         popularity:
             decay: 0.9
+    recommendation:
+        jar-path: /app/libs/recommendations-service.jar
+        container-name: spark
+        binary-path: /opt/spark/bin/spark-submit
+        container-db-url: jdbc:postgresql://host.docker.internal:5432/e_commerce_recommendation_engine?reWriteBatchedInserts=true
+    batch:
+        recommendation: 500
+    table:
+        interaction: flattened_bought_items
+        temp-recommendation: temp_recommendations

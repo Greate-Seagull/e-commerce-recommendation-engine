@@ -1,10 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.checkout.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
-import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.utility.MapstructCheckoutMapper;
 import com.uit.e_commerce_recommendation_engine.checkout.application.command.CheckoutCommandHandler;
 import com.uit.e_commerce_recommendation_engine.checkout.domain.Checkout;
+import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.utility.MapstructCheckoutMapper;
 import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.CompleteCheckout;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

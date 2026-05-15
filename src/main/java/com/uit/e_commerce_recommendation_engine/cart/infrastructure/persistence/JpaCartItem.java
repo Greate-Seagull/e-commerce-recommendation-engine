@@ -1,6 +1,8 @@
 package com.uit.e_commerce_recommendation_engine.cart.infrastructure.persistence;
 
-import jakarta.persistence.*;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Data;
 
 @Entity

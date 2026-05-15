@@ -12,8 +12,13 @@ public class JpaBoughtItem {
     private int id;
     private String checkoutId;
     private String productId;
+    private String productName;
     private int quantity;
     private int barePrice;
     private String promotionId;
-    private double discountValue;
+    private int discountValue;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "checkoutId", insertable = false, updatable = false)
+    private JpaCheckout checkout;
 }

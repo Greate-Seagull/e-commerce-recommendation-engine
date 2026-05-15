@@ -6,7 +6,7 @@ import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProductRepository;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaProductProjection;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.ProductSpec;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.SpecificationConverter;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.*;
 import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
@@ -84,7 +84,7 @@ public class ProductController {
             @ModelAttribute ProductQuery query,
             Pageable pageable
     ) {
-        Page<JpaProduct> products = this.search.findAll(ProductSpec.from(query), pageable);
+        Page<JpaProduct> products = this.search.findAll(SpecificationConverter.from(query), pageable);
         Page<SummarizedProduct> mapped = products.map(this.mapper::toSummarized);
         return ResponseEntity.ok(SearchResponse.from(mapped, pageable));
     }
@@ -138,11 +138,5 @@ public class ProductController {
         var accountId = SecurityUtils.getAccountId();
         var products = this.queryHandler.discover(accountId, pageable);
         return ResponseEntity.ok(DiscoveryResponse.from(products, pageable));
-    }
-
-    @PostMapping("refresh-recommendations")
-    public ResponseEntity refreshRecommendations() {
-        this.commandHandler.buildRecommendations();
-        return ResponseEntity.noContent().build();
     }
 }

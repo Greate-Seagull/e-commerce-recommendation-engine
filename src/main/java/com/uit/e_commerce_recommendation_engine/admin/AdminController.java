@@ -1,18 +1,15 @@
 package com.uit.e_commerce_recommendation_engine.admin;
 
-import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
 import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
-import org.springframework.batch.core.launch.*;
-import org.springframework.batch.core.launch.support.TaskExecutorJobOperator;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.task.AsyncTaskExecutor;
-import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,23 +19,19 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
-    private final AccountCommandHandler accountCommandHandler;
-
     private final JobOperator jobOperator;
-    private final Job job;
+    private final Job uploadJob;
 
-    public AdminController(AccountCommandHandler accountCommandHandler,
-                           @Qualifier("myAsyncJobOperator") JobOperator jobOperator,
-                           Job job) {
-        this.accountCommandHandler = accountCommandHandler;
+    public AdminController(
+            @Qualifier("myAsyncJobOperator") JobOperator jobOperator,
+            @Qualifier("uploadJob") Job uploadJob
+    ) {
         this.jobOperator = jobOperator;
-        this.job = job;
+        this.uploadJob = uploadJob;
     }
 
 //    @PostMapping("/accounts/upload")
@@ -57,7 +50,7 @@ public class AdminController {
                 .addLong("timestamp", System.currentTimeMillis())
                 .toJobParameters();
 
-        this.jobOperator.start(job, params);
+        this.jobOperator.start(uploadJob, params);
 
         return ResponseEntity.accepted().build();
     }

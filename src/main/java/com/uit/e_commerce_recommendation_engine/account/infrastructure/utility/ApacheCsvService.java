@@ -1,7 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.account.infrastructure.utility;
 
-import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
 import com.uit.e_commerce_recommendation_engine.account.application.port.CsvService;
+import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.springframework.stereotype.Component;

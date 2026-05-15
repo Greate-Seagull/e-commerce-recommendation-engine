@@ -1,11 +1,11 @@
 package com.uit.e_commerce_recommendation_engine.promotion.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.promotion.application.command.PromotionCommandHandler;
 import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
 import com.uit.e_commerce_recommendation_engine.promotion.infrastructure.utility.MapStructPromotionMapper;
 import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.CompletePromotion;
 import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionCreation;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.http.ResponseEntity;

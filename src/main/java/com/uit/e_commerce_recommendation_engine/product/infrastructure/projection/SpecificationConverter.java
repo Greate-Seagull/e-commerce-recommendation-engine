@@ -1,11 +1,15 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.projection;
 
+import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaBoughtItem;
+import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaCheckout;
+import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.BoughtItemQuery;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.CompleteProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 
-public class ProductSpec {
+public class SpecificationConverter {
     public static Specification<JpaProduct> from(ProductQuery query) {
         return Specification
                 .<JpaProduct>where(like("name", query.name()))
@@ -48,5 +52,37 @@ public class ProductSpec {
                 return null;
             return criteriaBuilder.greaterThanOrEqualTo(root.get(attribute), threshold);
         });
+    }
+
+    private static <T> Specification<T> equal(String attribute, Object value) {
+        return (root, query, criteriaBuilder) -> {
+            if (value == null)
+                return null;
+            return criteriaBuilder.equal(root.get(attribute), value);
+        };
+    }
+
+    public static Specification<JpaBoughtItem> from(BoughtItemQuery query, String accountId) {
+        return Specification
+                .<JpaBoughtItem>where(joinEqual("checkout", "accountId", accountId))
+                .and(equal("checkoutId", query.checkoutId()))
+                .and(like("productName", query.productName()))
+                .and(min("quantity", query.fromQuantity()))
+                .and(max("quantity", query.toQuantity()))
+                .and(min("barePrice", query.fromBarePrice()))
+                .and(max("barePrice", query.toBarePrice()))
+                .and(min("discountValue", query.fromDiscountValue()))
+                .and(max("discountValue", query.toDiscountValue()))
+                ;
+    }
+
+    private static <Root, Joined> Specification<Root> joinEqual(String joinName, String attribute, Object value) {
+        return (root, query, criteriaBuilder) -> {
+            if (value == null)
+                return null;
+
+            Join<Root, Joined> entity = root.join(joinName, JoinType.INNER);
+            return criteriaBuilder.equal(entity.get(attribute), value);
+        };
     }
 }

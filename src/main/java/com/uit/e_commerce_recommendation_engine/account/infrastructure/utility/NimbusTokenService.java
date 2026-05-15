@@ -3,14 +3,12 @@ package com.uit.e_commerce_recommendation_engine.account.infrastructure.utility;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.uit.e_commerce_recommendation_engine.account.domain.Role;
 import com.uit.e_commerce_recommendation_engine.account.application.port.TokenService;
+import com.uit.e_commerce_recommendation_engine.account.domain.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Set;

@@ -13,10 +13,4 @@ public class JpaRecommendation {
     private String accountId;
     private String productId;
     private double score;
-
-    public JpaRecommendation(String accountId, String productId, double score) {
-        this.accountId = accountId;
-        this.productId = productId;
-        this.score = score;
-    }
 }

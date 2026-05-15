@@ -1,8 +1,8 @@
 package com.uit.e_commerce_recommendation_engine.account.presentation.controller;
 
 import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
-import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountCreation;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;

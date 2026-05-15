@@ -1,6 +1,5 @@
 package com.uit.e_commerce_recommendation_engine.cart.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import com.uit.e_commerce_recommendation_engine.cart.application.command.CartCommandHandler;
 import com.uit.e_commerce_recommendation_engine.cart.domain.Cart;
 import com.uit.e_commerce_recommendation_engine.cart.infrastructure.utility.MapstructCartMapper;
@@ -8,6 +7,7 @@ import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CartModif
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CompleteCart;
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.CompleteLineItem;
 import com.uit.e_commerce_recommendation_engine.cart.presentation.view.LineItemModification;
+import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.http.ResponseEntity;

@@ -1,23 +1,29 @@
 package com.uit.e_commerce_recommendation_engine.product.application.command;
 
+import com.uit.common_models.RecommendationArgs;
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
 import com.uit.e_commerce_recommendation_engine.checkout.application.port.CheckoutRepository;
-import com.uit.e_commerce_recommendation_engine.checkout.domain.Checkout;
+import com.uit.e_commerce_recommendation_engine.config.AppConfig;
 import com.uit.e_commerce_recommendation_engine.messaging.port.InAppEventPublisher;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
+import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaRecommendationRepository;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.vector.CF4JCollaborativeFilterer;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.vector.JpaRecommendation;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductCreation;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductModification;
-import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Component
 @Transactional
 public class ProductCommandHandler {
@@ -25,26 +31,30 @@ public class ProductCommandHandler {
     private final AccountRepository accountRepo;
     private final InAppEventPublisher publisher;
     private final ProductVectorRepository vectorRepo;
-    private final CF4JCollaborativeFilterer filterer;
     private final CheckoutRepository checkoutRepo;
     private final JpaRecommendationRepository recommendationRepo;
+
+    private final AppConfig appConfig;
+    private final DataSourceProperties dataSource;
 
     public ProductCommandHandler(
             ProductRepository productRepo,
             AccountRepository accountRepo,
             InAppEventPublisher publisher,
             ProductVectorRepository vectorRepo,
-            CF4JCollaborativeFilterer filterer,
             CheckoutRepository checkoutRepo,
-            JpaRecommendationRepository recommendationRepo
+            JpaRecommendationRepository recommendationRepo,
+            AppConfig appConfig,
+            DataSourceProperties dataSource
     ) {
         this.productRepo = productRepo;
         this.accountRepo = accountRepo;
         this.publisher = publisher;
         this.vectorRepo = vectorRepo;
-        this.filterer = filterer;
         this.checkoutRepo = checkoutRepo;
         this.recommendationRepo = recommendationRepo;
+        this.appConfig = appConfig;
+        this.dataSource = dataSource;
     }
 
     public Product submit(String accountId, ProductCreation command) {
@@ -96,9 +106,91 @@ public class ProductCommandHandler {
         this.vectorRepo.delete(id);
     }
 
-    public void buildRecommendations() {
-        List<Checkout> checkouts = this.checkoutRepo.getAll();
-        List<JpaRecommendation> recommendations = this.filterer.build(checkouts);
-        this.recommendationRepo.saveAll(recommendations);
+    public int buildRecommendations() {
+        var args = new RecommendationArgs(
+                new RecommendationArgs.DatabaseArgs(
+                        this.appConfig.table().interaction(),
+                        this.appConfig.table().tempRecommendation(),
+                        "surrogate_account_id",
+                        "surrogate_product_id",
+                        "quantity",
+                        "score"
+                ),
+                new RecommendationArgs.DatabaseConnectionArgs(
+//                        this.dataSource.getUrl(),
+                        this.appConfig.recommendation().containerDbUrl(),
+                        this.dataSource.getUsername(),
+                        this.dataSource.getPassword(),
+                        this.dataSource.getDriverClassName()
+                ),
+                10
+        );
+
+        try {
+            return this.createSparkProcess(args);
+        } catch (IOException | InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private int createSparkProcess(RecommendationArgs args) throws IOException, InterruptedException {
+        List<String> command = buildProcessCommand(args);
+        ProcessBuilder builder = new ProcessBuilder(command);
+        builder.redirectErrorStream(false);
+        Process process = builder.start();
+        monitorProcess(process);
+        int exitCode = process.waitFor();
+        if (exitCode != 0){
+            String error = new String(process.getErrorStream().readAllBytes());
+            throw new RuntimeException(error);
+        }
+        return exitCode;
+    }
+
+    private @NonNull List<String> buildProcessCommand(RecommendationArgs args) {
+        List<String> command = new ArrayList<>(List.of(
+                "docker", "exec"
+        ));
+        args.getEnvArgs().forEach(
+                (key, value) -> {
+                    command.add("-e");
+                    command.add(key+"="+value);
+                }
+        );
+        command.addAll(List.of(
+                this.appConfig.recommendation().containerName(),
+                this.appConfig.recommendation().binaryPath(),
+                "--class", "com.uit.recommendations_service.main",
+                "--master", "local[*]",
+                this.appConfig.recommendation().jarPath()
+        ));
+        command.addAll(args.getCliArgs());
+        return command;
+    }
+
+    private void monitorProcess(Process process) {
+        // không cần đọc stdout
+        // đọc stderr
+        new Thread(() -> {
+            try (var reader = new BufferedReader(
+                    new InputStreamReader(process.getErrorStream()))) {
+                reader.lines()
+                        .filter(this::isImportantSparkLog)
+                        .forEach(System.out::println);
+                int exitCode = process.waitFor();
+                log.info("[spark] Exit code: {}", exitCode);
+            } catch (IOException | InterruptedException e) {
+                log.error("Error reading stderr", e);
+            }
+        }).start();
+    }
+
+    private boolean isImportantSparkLog(String line) {
+        return line.contains("SparkContext: Starting")
+                || line.contains("DAGScheduler: Job ")
+                || line.contains("DAGScheduler: ResultStage")
+                || line.contains("SparkContext: Successfully stopped")
+                || line.contains("ERROR")
+                || line.contains("WARN");
     }
 }

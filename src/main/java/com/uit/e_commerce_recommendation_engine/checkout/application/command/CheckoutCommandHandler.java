@@ -4,9 +4,9 @@ import com.uit.e_commerce_recommendation_engine.cart.application.port.CartReposi
 import com.uit.e_commerce_recommendation_engine.cart.domain.Cart;
 import com.uit.e_commerce_recommendation_engine.cart.domain.LineItem;
 import com.uit.e_commerce_recommendation_engine.checkout.application.port.CheckoutRepository;
-import com.uit.e_commerce_recommendation_engine.checkout.domain.RequestedItem;
 import com.uit.e_commerce_recommendation_engine.checkout.domain.Checkout;
 import com.uit.e_commerce_recommendation_engine.checkout.domain.CheckoutCart;
+import com.uit.e_commerce_recommendation_engine.checkout.domain.RequestedItem;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.promotion.application.port.PromotionRepository;

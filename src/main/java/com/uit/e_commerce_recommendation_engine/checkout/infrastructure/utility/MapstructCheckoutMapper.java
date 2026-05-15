@@ -5,6 +5,8 @@ import com.uit.e_commerce_recommendation_engine.checkout.domain.Checkout;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaBoughtItem;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaCheckout;
 import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.CompleteCheckout;
+import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.SummarizedBoughtItem;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.SummarizedProduct;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -34,4 +36,6 @@ public interface MapstructCheckoutMapper {
     JpaBoughtItem toJpaItem(String checkoutId, BoughtItem item);
 
     Checkout toDomain(JpaCheckout jpaCheckout);
+
+    SummarizedBoughtItem toSummarized(JpaBoughtItem jpaBoughtItem);
 }

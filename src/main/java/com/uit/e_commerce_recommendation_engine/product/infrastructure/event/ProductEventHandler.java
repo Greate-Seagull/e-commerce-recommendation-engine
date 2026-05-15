@@ -3,8 +3,6 @@ package com.uit.e_commerce_recommendation_engine.product.infrastructure.event;
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
 import com.uit.e_commerce_recommendation_engine.product.domain.ProductRemoved;
 import com.uit.e_commerce_recommendation_engine.product.domain.ProductSubmitted;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;

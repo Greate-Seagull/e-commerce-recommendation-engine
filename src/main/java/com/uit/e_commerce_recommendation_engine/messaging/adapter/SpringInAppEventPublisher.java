@@ -2,8 +2,6 @@ package com.uit.e_commerce_recommendation_engine.messaging.adapter;
 
 import com.uit.e_commerce_recommendation_engine.messaging.port.InAppEventPublisher;
 import com.uit.e_commerce_recommendation_engine.product.domain.DomainEvent;
-import com.uit.e_commerce_recommendation_engine.product.domain.ProductRemoved;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
