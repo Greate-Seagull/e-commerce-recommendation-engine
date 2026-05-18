@@ -1,8 +1,8 @@
 package com.uit.e_commerce_recommendation_engine.product.application.port;
 
-import com.uit.e_commerce_recommendation_engine.batch.VectorizedProductMaterial;
-import com.uit.e_commerce_recommendation_engine.product.application.query.SimilarProductQuery;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.collaborative_filtered.SimilarProductQuery;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
+import com.uit.e_commerce_recommendation_engine.product.domain.VectorizedProductMaterial;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;

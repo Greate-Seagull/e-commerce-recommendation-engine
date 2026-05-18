@@ -6,5 +6,6 @@ import java.util.Optional;
 
 public interface PromotionRepository {
     void save(Promotion promotion);
+
     Optional<Promotion> getById(String promotionId);
 }

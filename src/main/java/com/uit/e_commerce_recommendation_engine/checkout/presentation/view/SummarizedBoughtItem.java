@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.checkout.presentation.view;
 
-public record SummarizedBoughtItem (
+public record SummarizedBoughtItem(
         int id,
         String checkoutId,
         String productId,
@@ -8,5 +8,5 @@ public record SummarizedBoughtItem (
         int quantity,
         int barePrice,
         int discountValue
-){
+) {
 }

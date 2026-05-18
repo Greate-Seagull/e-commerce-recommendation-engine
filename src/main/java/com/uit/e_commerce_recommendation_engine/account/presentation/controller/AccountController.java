@@ -1,13 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.account.presentation.controller;
 
-import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.projection.JpaBoughtItemProjection;
-import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.projection.JpaCheckoutProjection;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.utility.MapstructCheckoutMapper;
 import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.BoughtItemQuery;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.SpecificationConverter;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.SearchResponse;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.SummarizedProduct;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.page.SearchResponse;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,15 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/me")
 public class AccountController {
-    private final AccountCommandHandler commandHandler;
     private final JpaBoughtItemProjection boughtItemProjection;
     private final MapstructCheckoutMapper checkoutMapper;
 
     public AccountController(
-            AccountCommandHandler commandHandler,
-            JpaBoughtItemProjection boughtItemProjection, MapstructCheckoutMapper checkoutMapper
+            JpaBoughtItemProjection boughtItemProjection,
+            MapstructCheckoutMapper checkoutMapper
     ) {
-        this.commandHandler = commandHandler;
         this.boughtItemProjection = boughtItemProjection;
         this.checkoutMapper = checkoutMapper;
     }

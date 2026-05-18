@@ -1,21 +1,23 @@
 package com.uit.e_commerce_recommendation_engine.product.application.query;
 
 import com.uit.e_commerce_recommendation_engine.product.application.port.Recommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.best_seller.BestSellersRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.collaborative_filtered.CollaborativeRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.content_filtered.ContentRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.cursor_based.CompositeCursor;
-import com.uit.e_commerce_recommendation_engine.product.application.query.hot_sale.HotSalesRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.merger.Interleaver;
-import com.uit.e_commerce_recommendation_engine.product.application.query.random_chosen.FallbackService;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.CodecService;
-import com.uit.e_commerce_recommendation_engine.product.presentation.view.DiscoveryResponse;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.best_seller.BestSellersRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.collaborative_filtered.CollaborativeRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.content_filtered.ContentRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.hot_sale.HotSalesRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.random_chosen.FallbackService;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.CompositeCursor;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.DiscoveryResponse;
+import com.uit.e_commerce_recommendation_engine.utils.merger.Interleaver;
+import com.uit.e_commerce_recommendation_engine.utils.serialization.CodecService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Component
 public class ProductQueryHandler {
@@ -40,7 +42,7 @@ public class ProductQueryHandler {
                 .map(Recommender::getItems)
                 .toList(), pageSize);
         var complemented = this.complement(merged, pageSize);
-        var updatedCursor = new CompositeCursor(recommenders, interleaver.getSeenIds());
+        var updatedCursor = new CompositeCursor(recommenders, interleaver.seenIds());
         var encoded = this.codecService.encode(updatedCursor);
         return DiscoveryResponse.from(complemented, encoded);
     }

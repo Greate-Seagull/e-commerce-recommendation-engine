@@ -1,7 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.product.application.port;
 
-import com.uit.e_commerce_recommendation_engine.product.application.query.cursor_based.CompositeCursor;
-import com.uit.e_commerce_recommendation_engine.product.application.query.cursor_based.Cursor;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.CompositeCursor;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.Cursor;
 
 import java.util.Iterator;
 import java.util.Optional;

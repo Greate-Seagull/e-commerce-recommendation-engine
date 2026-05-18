@@ -8,6 +8,7 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface MapStructPromotionMapper {
     JpaPromotion toJpa(Promotion promotion);
+
     Promotion toDomain(JpaPromotion jpaPromotion);
 
     CompletePromotion toComplete(Promotion promotion);

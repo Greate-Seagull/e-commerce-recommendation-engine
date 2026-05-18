@@ -29,7 +29,7 @@ public class Account {
 
     public static Account requestFor(String username, String hashed, List<String> roles) {
         Account account = create(username, hashed);
-        for(var role: roles)
+        for (var role : roles)
             account.grant(Role.from(role));
         return account;
     }

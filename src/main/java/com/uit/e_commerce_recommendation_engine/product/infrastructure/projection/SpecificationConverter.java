@@ -1,7 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.projection;
 
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaBoughtItem;
-import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.JpaCheckout;
 import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.BoughtItemQuery;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductQuery;
@@ -38,7 +37,7 @@ public class SpecificationConverter {
         };
     }
 
-    private static <T, Y extends Comparable<? super Y>>Specification<T> max(String attribute, Y threshold) {
+    private static <T, Y extends Comparable<? super Y>> Specification<T> max(String attribute, Y threshold) {
         return ((root, query, criteriaBuilder) -> {
             if (threshold == null)
                 return null;

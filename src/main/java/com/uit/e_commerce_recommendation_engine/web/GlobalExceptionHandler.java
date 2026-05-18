@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(RuntimeException.class)
+    @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity handleClientError(RuntimeException e) {
         return ResponseEntity.badRequest()
                 .body(e.getMessage());

@@ -24,7 +24,7 @@ public class PromotionCommandHandler {
 
     public Promotion create(String accountId, PromotionCreation request) {
         boolean exists = this.accountRepo.existById(accountId);
-        if(!exists)
+        if (!exists)
             throw new IllegalArgumentException("Account does not exist");
 
         Promotion promotion = Promotion.create(request, accountId);
@@ -34,7 +34,7 @@ public class PromotionCommandHandler {
 
     public void apply(String accountId, String promotionId, List<String> productIds) {
         boolean exists = this.accountRepo.existById(accountId);
-        if(!exists)
+        if (!exists)
             throw new IllegalArgumentException("Account does not exist");
 
         Promotion promotion = this.promotionRepo.getById(promotionId)

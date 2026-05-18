@@ -17,30 +17,6 @@ public class Promotion {
     private ZonedDateTime expiry;
     private Set<String> products = new HashSet<>();
 
-    public String getId() {
-        return id;
-    }
-
-    public String getAccountId() {
-        return accountId;
-    }
-
-    public float getValue() {
-        return value;
-    }
-
-    public PromotionType getType() {
-        return type;
-    }
-
-    public ZonedDateTime getExpiry() {
-        return expiry;
-    }
-
-    public Set<String> getProducts() {
-        return products;
-    }
-
     private Promotion() {
     }
 
@@ -62,12 +38,36 @@ public class Promotion {
         return promotion;
     }
 
+    public String getId() {
+        return id;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public float getValue() {
+        return value;
+    }
+
+    public PromotionType getType() {
+        return type;
+    }
+
+    public ZonedDateTime getExpiry() {
+        return expiry;
+    }
+
     private void setExpiry(ZonedDateTime expiry) {
         if (expiry == null)
             throw new IllegalArgumentException("Promotion expiry cannot be null");
         if (expiry.isBefore(ZonedDateTime.now()))
             throw new IllegalArgumentException("Promotion expiry cannot be before current date");
         this.expiry = expiry;
+    }
+
+    public Set<String> getProducts() {
+        return products;
     }
 
     private void setDiscount(float value, PromotionType type) {

@@ -6,7 +6,7 @@ import com.uit.e_commerce_recommendation_engine.product.presentation.view.Produc
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
-public class Product extends Aggregate{
+public class Product extends Aggregate {
     private String id;
     private String name;
     private int price;
@@ -32,42 +32,6 @@ public class Product extends Aggregate{
         this.createdAt = createdAt;
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getPrice() {
-        return price;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public float getRatingScore() {
-        return ratingScore;
-    }
-
-    public int getRatingCount() {
-        return ratingCount;
-    }
-
-    public int getSellingCount() {
-        return sellingCount;
-    }
-
-    public String getAccountId() {
-        return accountId;
-    }
-
-    public ZonedDateTime getCreatedAt() {
-        return createdAt;
-    }
-
     public static Product create(ProductCreation command, String accountId) {
         Product product = new Product();
         product.id = UUID.randomUUID().toString();
@@ -83,22 +47,70 @@ public class Product extends Aggregate{
         return product;
     }
 
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    private void setName(String name) {
+        if (name == null || name.isBlank())
+            throw new IllegalArgumentException("Product name must be provided");
+        this.name = name;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    private void setPrice(int price) {
+        if (price < 0)
+            throw new IllegalArgumentException("Price cannot be negative");
+        this.price = price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
     private void setQuantity(int quantity) {
         if (quantity < 0)
             throw new IllegalArgumentException("Quantity cannot be negative");
         this.quantity = quantity;
     }
 
-    private void setPrice(int price) {
-        if(price < 0)
-            throw new IllegalArgumentException("Price cannot be negative");
-        this.price = price;
+    public float getRatingScore() {
+        return ratingScore;
     }
 
-    private void setName(String name) {
-        if(name == null || name.isBlank())
-            throw new IllegalArgumentException("Product name must be provided");
-        this.name = name;
+    private void setRatingScore(float ratingScore) {
+        if (ratingScore < 0 || ratingScore > 5)
+            throw new IllegalArgumentException("Rating score must be between 0 and 5");
+        this.ratingScore = ratingScore;
+    }
+
+    public int getRatingCount() {
+        return ratingCount;
+    }
+
+    private void setRatingCount(int ratingCount) {
+        if (ratingCount < 0)
+            throw new IllegalArgumentException("Rating count cannot be negative");
+        this.ratingCount = ratingCount;
+    }
+
+    public int getSellingCount() {
+        return sellingCount;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public ZonedDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public void update(ProductModification command, String accountId) {
@@ -134,18 +146,6 @@ public class Product extends Aggregate{
             throw new IllegalArgumentException("Rating count cannot be zero while ratingScore score is present");
         this.setRatingScore(tempRatingScore);
         this.setRatingCount(tempRatingCount);
-    }
-
-    private void setRatingCount(int ratingCount) {
-        if (ratingCount < 0)
-            throw new IllegalArgumentException("Rating count cannot be negative");
-        this.ratingCount = ratingCount;
-    }
-
-    private void setRatingScore(float ratingScore) {
-        if (ratingScore < 0 || ratingScore > 5)
-            throw new IllegalArgumentException("Rating score must be between 0 and 5");
-        this.ratingScore = ratingScore;
     }
 
     public boolean isOwnedBy(String accountId) {

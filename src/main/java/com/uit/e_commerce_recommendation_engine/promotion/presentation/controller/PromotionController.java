@@ -58,7 +58,7 @@ public class PromotionController {
     public ResponseEntity apply(
             @PathVariable String promotionId,
             @RequestBody List<String> products
-    ){
+    ) {
         this.commandHandler.apply(SecurityUtils.getRequiredAccountId(), promotionId, products);
         return ResponseEntity.noContent().build();
     }

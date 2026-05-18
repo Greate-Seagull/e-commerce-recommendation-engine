@@ -42,8 +42,8 @@ public class CartCommandHandler {
     }
 
     public Cart change(String accountId, List<LineItemModification> request) {
-        for(var item: request)
-            if(item.isPromotionPresent())
+        for (var item : request)
+            if (item.isPromotionPresent())
                 this.promotionRepo.getById(item.getPromotionId())
                         .orElseThrow(() -> new RuntimeException(String.format("Promotion does not exist for product %s", item.getProductId())));
 

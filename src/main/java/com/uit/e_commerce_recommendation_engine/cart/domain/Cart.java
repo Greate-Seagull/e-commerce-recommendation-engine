@@ -10,18 +10,6 @@ public class Cart {
     private String accountId;
     private Map<String, LineItem> items = new HashMap<>();
 
-    public String getAccountId() {
-        return this.accountId;
-    }
-
-    public Map<String, LineItem> getItems() {
-        return this.items;
-    }
-
-    public List<LineItem> getLineItems() {
-        return Collections.unmodifiableList(this.items.values().stream().toList());
-    }
-
     public Cart() {
     }
 
@@ -37,6 +25,18 @@ public class Cart {
                         LineItem::getProductId,
                         item -> item)
                 );
+    }
+
+    public String getAccountId() {
+        return this.accountId;
+    }
+
+    public Map<String, LineItem> getItems() {
+        return this.items;
+    }
+
+    public List<LineItem> getLineItems() {
+        return Collections.unmodifiableList(this.items.values().stream().toList());
     }
 
     public void add(CompleteLineItem lineitem) {

@@ -1,19 +1,19 @@
 package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
 
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
-import com.uit.e_commerce_recommendation_engine.product.application.query.*;
-import com.uit.e_commerce_recommendation_engine.product.application.query.best_seller.BestSellersRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.collaborative_filtered.CollaborativeRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.content_filtered.ContentRecommender;
-import com.uit.e_commerce_recommendation_engine.product.application.query.hot_sale.HotSalesRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.ProductQueryHandler;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.best_seller.BestSellersRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.collaborative_filtered.CollaborativeRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.content_filtered.ContentRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.core.hot_sale.HotSalesRecommender;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProductRepository;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaProductProjection;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.SpecificationConverter;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.*;
 import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.page.SearchResponse;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +31,6 @@ import java.util.Optional;
 @RequestMapping("/products")
 public class ProductController {
     private final ProductCommandHandler commandHandler;
-    private final JpaProductRepository search;
     private final JpaProductProjection projection;
     private final MapstructProductMapper mapper;
     private final ProductQueryHandler queryHandler;
@@ -39,14 +38,12 @@ public class ProductController {
 
     public ProductController(
             ProductCommandHandler commandHandler,
-            JpaProductRepository search,
             JpaProductProjection projection,
             MapstructProductMapper mapper,
             ProductQueryHandler queryHandler,
             ApplicationContext context
     ) {
         this.commandHandler = commandHandler;
-        this.search = search;
         this.projection = projection;
         this.mapper = mapper;
         this.queryHandler = queryHandler;
@@ -101,7 +98,7 @@ public class ProductController {
             @ModelAttribute ProductQuery query,
             Pageable pageable
     ) {
-        Page<JpaProduct> products = this.search.findAll(SpecificationConverter.from(query), pageable);
+        Page<JpaProduct> products = this.projection.findAll(SpecificationConverter.from(query), pageable);
         Page<SummarizedProduct> mapped = products.map(this.mapper::toSummarized);
         return ResponseEntity.ok(SearchResponse.from(mapped, pageable));
     }
@@ -126,21 +123,19 @@ public class ProductController {
 
     @GetMapping("/around-you")
     public ResponseEntity aroundYou(
-            @AuthenticationPrincipal(expression = "claims['accountId']") String accountId,
             @RequestParam(defaultValue = "20") int size
     ) {
         var session = this.context.getBean(CollaborativeRecommender.class);
-        session.load(Optional.of(accountId), Optional.empty(), size);
+        session.load(SecurityUtils.getAccountId(), Optional.empty(), size);
         return ResponseEntity.ok(session.getItems());
     }
 
     @GetMapping("/same-as-bought")
     public ResponseEntity sameAsBought(
-            @AuthenticationPrincipal(expression = "claims['accountId']") String accountId,
             @RequestParam(defaultValue = "20") int size
     ) {
         var session = this.context.getBean(ContentRecommender.class);
-        session.load(Optional.of(accountId), Optional.empty(), size);
+        session.load(SecurityUtils.getAccountId(), Optional.empty(), size);
         return ResponseEntity.ok(session.getItems());
     }
 

@@ -7,8 +7,8 @@ import java.util.Collection;
 import java.util.List;
 
 public class CheckoutCart {
-    private String accountId;
-    private List<RequestedItem> items;
+    private final String accountId;
+    private final List<RequestedItem> items;
 
     public CheckoutCart(String accountId, List<RequestedItem> items) {
         this.accountId = accountId;
@@ -18,7 +18,7 @@ public class CheckoutCart {
     public Checkout checkout() {
         List<BoughtItem> boughtItems = new ArrayList<>();
         int total = 0;
-        for (var requested: this.items) {
+        for (var requested : this.items) {
             requested.checkout();
             BoughtItem order = requested.print();
             boughtItems.add(order);
@@ -26,7 +26,7 @@ public class CheckoutCart {
         }
 
         return Checkout.create(
-            boughtItems, total, accountId
+                boughtItems, total, accountId
         );
     }
 

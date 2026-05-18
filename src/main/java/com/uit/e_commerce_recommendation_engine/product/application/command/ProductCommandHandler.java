@@ -2,15 +2,13 @@ package com.uit.e_commerce_recommendation_engine.product.application.command;
 
 import com.uit.common_models.RecommendationArgs;
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
-import com.uit.e_commerce_recommendation_engine.checkout.application.port.CheckoutRepository;
-import com.uit.e_commerce_recommendation_engine.config.AppConfig;
 import com.uit.e_commerce_recommendation_engine.messaging.port.InAppEventPublisher;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaRecommendationRepository;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductCreation;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductModification;
+import com.uit.e_commerce_recommendation_engine.utils.custom.AppConfig;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -31,8 +29,6 @@ public class ProductCommandHandler {
     private final AccountRepository accountRepo;
     private final InAppEventPublisher publisher;
     private final ProductVectorRepository vectorRepo;
-    private final CheckoutRepository checkoutRepo;
-    private final JpaRecommendationRepository recommendationRepo;
 
     private final AppConfig appConfig;
     private final DataSourceProperties dataSource;
@@ -42,8 +38,6 @@ public class ProductCommandHandler {
             AccountRepository accountRepo,
             InAppEventPublisher publisher,
             ProductVectorRepository vectorRepo,
-            CheckoutRepository checkoutRepo,
-            JpaRecommendationRepository recommendationRepo,
             AppConfig appConfig,
             DataSourceProperties dataSource
     ) {
@@ -51,15 +45,13 @@ public class ProductCommandHandler {
         this.accountRepo = accountRepo;
         this.publisher = publisher;
         this.vectorRepo = vectorRepo;
-        this.checkoutRepo = checkoutRepo;
-        this.recommendationRepo = recommendationRepo;
         this.appConfig = appConfig;
         this.dataSource = dataSource;
     }
 
     public Product submit(String accountId, ProductCreation command) {
         boolean exists = this.accountRepo.existById(accountId);
-        if(!exists)
+        if (!exists)
             throw new IllegalArgumentException("Account does not exist");
 
         Product product = Product.create(command, accountId);
@@ -70,7 +62,7 @@ public class ProductCommandHandler {
 
     public Product update(String accountId, String productId, ProductModification command) {
         boolean exists = this.accountRepo.existById(accountId);
-        if(!exists)
+        if (!exists)
             throw new IllegalArgumentException("Account does not exist");
 
         Product product = retrieveProduct(productId);
@@ -140,7 +132,7 @@ public class ProductCommandHandler {
         Process process = builder.start();
         monitorProcess(process);
         int exitCode = process.waitFor();
-        if (exitCode != 0){
+        if (exitCode != 0) {
             String error = new String(process.getErrorStream().readAllBytes());
             throw new RuntimeException(error);
         }
@@ -154,7 +146,7 @@ public class ProductCommandHandler {
         args.getEnvArgs().forEach(
                 (key, value) -> {
                     command.add("-e");
-                    command.add(key+"="+value);
+                    command.add(key + "=" + value);
                 }
         );
         command.addAll(List.of(

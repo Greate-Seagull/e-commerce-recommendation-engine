@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface InAppEventPublisher {
     void publish(DomainEvent event);
+
     void publish(List<DomainEvent> events);
 }

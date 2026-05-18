@@ -4,12 +4,9 @@ import com.uit.e_commerce_recommendation_engine.account.application.command.Acco
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.domain.Account;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
-import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.builder.JobBuilder;
-import org.springframework.batch.core.launch.JobOperator;
-import org.springframework.batch.core.launch.support.TaskExecutorJobOperator;
 import org.springframework.batch.core.listener.JobExecutionListener;
 import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.core.listener.StepListener;
@@ -28,7 +25,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.task.AsyncTaskExecutor;
-import org.springframework.core.task.SimpleAsyncTaskExecutor;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.io.IOException;
@@ -39,17 +35,6 @@ import java.util.List;
 
 @Configuration
 public class SpringBatchUploadAccountsConfig {
-    @Bean(name = "myAsyncJobOperator")
-    public JobOperator myAsyncJobOperator(JobRepository jobRepository
-    ) throws Exception {
-        TaskExecutorJobOperator operator = new TaskExecutorJobOperator();
-        operator.setJobRepository(jobRepository);
-        operator.setJobRegistry(new MapJobRegistry());
-        operator.setTaskExecutor(new SimpleAsyncTaskExecutor("job-operator-"));
-        operator.afterPropertiesSet();
-        return operator;
-    }
-
     @Bean(name = "uploadJob")
     Job uploadJob(
             JobRepository jobRepository,
@@ -102,7 +87,7 @@ public class SpringBatchUploadAccountsConfig {
         };
     }
 
-//    @Bean
+    //    @Bean
     ItemWriter<Account> accountWriter() {
         String path = "D:/data/processed-data/spring-batch-account-test.csv";
         return new FlatFileItemWriterBuilder<Account>()
@@ -140,11 +125,12 @@ public class SpringBatchUploadAccountsConfig {
             @Override
             public void afterJob(JobExecution jobExecution) {
                 String filePath = jobExecution.getJobParameters().getString("filePath");
-                if(filePath == null || filePath.isBlank())
+                if (filePath == null || filePath.isBlank())
                     return;
                 try {
                     Files.deleteIfExists(Path.of(filePath));
-                } catch (IOException ignore) {}
+                } catch (IOException ignore) {
+                }
             }
         };
     }

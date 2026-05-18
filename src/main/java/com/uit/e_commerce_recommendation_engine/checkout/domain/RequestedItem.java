@@ -4,18 +4,18 @@ import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
 
 public class RequestedItem {
-    private Product product;
-    private int quantity;
-    private Promotion promotion;
-
-    public Product getProduct() {
-        return this.product;
-    }
+    private final Product product;
+    private final int quantity;
+    private final Promotion promotion;
 
     public RequestedItem(Product product, int quantity, Promotion promotion) {
         this.product = product;
         this.quantity = quantity;
         this.promotion = promotion;
+    }
+
+    public Product getProduct() {
+        return this.product;
     }
 
     public int computePrice() {
@@ -32,8 +32,7 @@ public class RequestedItem {
     public BoughtItem print() {
         String promotionId = null;
         float discountValue = 0;
-        if (promotion != null)
-        {
+        if (promotion != null) {
             promotionId = promotion.getId();
             discountValue = promotion.getValue();
         }

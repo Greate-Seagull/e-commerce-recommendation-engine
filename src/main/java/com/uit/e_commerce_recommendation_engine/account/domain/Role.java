@@ -5,7 +5,7 @@ public enum Role {
     SELLER;
 
     public static Role from(String role) {
-        for (Role value: Role.values()) {
+        for (Role value : Role.values()) {
             if (value.name().equalsIgnoreCase(role))
                 return value;
         }

@@ -19,9 +19,9 @@ import java.util.List;
 public class ApacheCsvService implements CsvService {
     @Override
     public List<AccountUpload> toAccountUpload(InputStream inputStream) {
-        try(InputStreamReader fileReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-            // This is used for loading the whole stream into memory so that system does not need to retrieve over network anymore
-            BufferedReader boostReader = new BufferedReader(fileReader)){
+        try (InputStreamReader fileReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+             // This is used for loading the whole stream into memory so that system does not need to retrieve over network anymore
+             BufferedReader boostReader = new BufferedReader(fileReader)) {
             CSVFormat format = CSVFormat.DEFAULT.builder()
                     .setHeader()
                     .setSkipHeaderRecord(true)

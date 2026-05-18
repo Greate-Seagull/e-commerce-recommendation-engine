@@ -10,8 +10,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @ConfigurationPropertiesScan
 public class ECommerceRecommendationEngineApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ECommerceRecommendationEngineApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(ECommerceRecommendationEngineApplication.class, args);
+    }
 
 }

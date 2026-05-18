@@ -22,6 +22,7 @@ public interface MapstructCartMapper {
                         .toList()
         );
     }
+
     LineItemModification toItemModification(LineItem lineItem);
 
     default CompleteCart toComplete(Cart cart) {
@@ -31,6 +32,7 @@ public interface MapstructCartMapper {
                         .toList()
         );
     }
+
     CompleteLineItem toCompleteItem(LineItem lineItem);
 
     default Cart toDomain(String accountId, Collection<JpaCartItem> jpaItems) {
@@ -38,14 +40,17 @@ public interface MapstructCartMapper {
                 .collect(Collectors.toList())
         );
     }
+
     default Collection<JpaCartItem> toJpa(Cart cart) {
         return cart.getItems().values()
                 .stream()
                 .map(item -> this.toJpaItem(cart.getAccountId(), item))
                 .collect(Collectors.toList());
     }
+
     @Mapping(target = "productId", source = "id.productId")
     LineItem toDomainItem(JpaCartItem jpaCartItem);
+
     @Mapping(target = "id.accountId", source = "accountId")
     @Mapping(target = "id.productId", source = "lineItem.productId")
     JpaCartItem toJpaItem(String accountId, LineItem lineItem);

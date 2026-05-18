@@ -3,8 +3,7 @@ package com.uit.e_commerce_recommendation_engine.product.presentation.view;
 import lombok.Getter;
 
 @Getter
-public class ProductModification
-{
+public class ProductModification {
     private Integer price;
     private Integer quantity;
     private Float ratingScore;
