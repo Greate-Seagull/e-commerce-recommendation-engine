@@ -1,8 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.vector;
 
+import com.uit.e_commerce_recommendation_engine.batch.VectorizedProductMaterial;
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
 import com.uit.e_commerce_recommendation_engine.product.application.query.SimilarProductQuery;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
+import org.jspecify.annotations.NonNull;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -58,6 +60,15 @@ public class SpringAIProductVectorRepository implements ProductVectorRepository 
                 .toList();
     }
 
+    @Override
+    public void ingestAll(List<VectorizedProductMaterial> materials) {
+        List<Document> documents = materials.stream()
+                .map(this::transformToDocument)
+                .toList();
+        List<Document> vectors = this.splitter.apply(documents);
+        this.vectorStore.add(vectors);
+    }
+
     private Filter.Expression translate(SimilarProductQuery query) {
         if (query == null)
             return null;
@@ -94,10 +105,22 @@ public class SpringAIProductVectorRepository implements ProductVectorRepository 
     }
 
     private List<Document> transform(Product product) {
-        Document document = Document.builder()
-                .text(product.getName())
-                .metadata(SEARCH_FACTOR, product.getId())
-                .build();
+        Document document = transformToDocument(product);
         return this.splitter.split(document);
+    }
+
+    private @NonNull Document transformToDocument(Product product) {
+        return transformToDocument(product.getId(), product.getName());
+    }
+
+    public @NonNull Document transformToDocument(VectorizedProductMaterial material) {
+        return transformToDocument(material.id(), material.name());
+    }
+
+    public @NonNull Document transformToDocument(String id, String content) {
+        return Document.builder()
+                .text(content)
+                .metadata(SEARCH_FACTOR, id)
+                .build();
     }
 }

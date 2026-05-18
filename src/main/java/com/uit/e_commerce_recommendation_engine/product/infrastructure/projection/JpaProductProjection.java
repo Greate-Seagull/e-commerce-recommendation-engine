@@ -63,4 +63,22 @@ public interface JpaProductProjection extends Repository<JpaProduct, String> {
             "ORDER BY RANDOM()",
         nativeQuery = true)
     Page<JpaSummarizedProduct> getManyRandomSummarizedByExcluding(@Param("excluded") List<String> excluded, PageRequest remainingPageable);
+
+    @Query(
+            value = """
+                    SELECT 
+                        products.id, 
+                        products.name,
+                        products.quantity,
+                        products.price,
+                        products.rating_score,
+                        products.rating_count,
+                        products.selling_count
+                    FROM recommendations
+                    JOIN products ON products.id = recommendations.product_id
+                    WHERE recommendations.account_id = :accountId
+                    """,
+            nativeQuery = true
+    )
+    Page<JpaSummarizedProduct> findBiasHistory(@Param("accountId") String accountId, Pageable pageable);
 }

@@ -1,7 +1,11 @@
 package com.uit.e_commerce_recommendation_engine.product.presentation.controller;
 
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
-import com.uit.e_commerce_recommendation_engine.product.application.query.ProductQueryHandler;
+import com.uit.e_commerce_recommendation_engine.product.application.query.*;
+import com.uit.e_commerce_recommendation_engine.product.application.query.best_seller.BestSellersRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.collaborative_filtered.CollaborativeRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.content_filtered.ContentRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.hot_sale.HotSalesRecommender;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProductRepository;
@@ -10,18 +14,18 @@ import com.uit.e_commerce_recommendation_engine.product.infrastructure.projectio
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.MapstructProductMapper;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.*;
 import com.uit.e_commerce_recommendation_engine.security.SecurityUtils;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.io.IOException;
 import java.net.URI;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/products")
@@ -31,19 +35,22 @@ public class ProductController {
     private final JpaProductProjection projection;
     private final MapstructProductMapper mapper;
     private final ProductQueryHandler queryHandler;
+    private final ApplicationContext context;
 
     public ProductController(
             ProductCommandHandler commandHandler,
             JpaProductRepository search,
             JpaProductProjection projection,
             MapstructProductMapper mapper,
-            ProductQueryHandler queryHandler
+            ProductQueryHandler queryHandler,
+            ApplicationContext context
     ) {
         this.commandHandler = commandHandler;
         this.search = search;
         this.projection = projection;
         this.mapper = mapper;
         this.queryHandler = queryHandler;
+        this.context = context;
     }
 
     @PostMapping
@@ -79,6 +86,16 @@ public class ProductController {
         return ResponseEntity.ok(modification);
     }
 
+    @DeleteMapping("/{productId}")
+    @PreAuthorize("hasRole('SELLER')")
+    public ResponseEntity delete(
+            @AuthenticationPrincipal(expression = "claims['accountId']") String accountId,
+            @PathVariable String productId
+    ) {
+        this.commandHandler.remove(accountId, productId);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping
     public ResponseEntity search(
             @ModelAttribute ProductQuery query,
@@ -91,52 +108,49 @@ public class ProductController {
 
     @GetMapping("/best-sellers")
     public ResponseEntity bestSellers(
-            @Value("${app.product.popularity.decay}") Float decay,
-            Pageable pageable
+            @RequestParam(defaultValue = "20") int size
     ) {
-        Page<BestSellingProduct> bestSellers = this.projection.findBestSellers(decay, pageable);
-        return ResponseEntity.ok(SearchResponse.from(bestSellers, pageable));
+        var session = this.context.getBean(BestSellersRecommender.class);
+        session.load(Optional.empty(), Optional.empty(), size);
+        return ResponseEntity.ok(session.getItems());
     }
 
     @GetMapping("/hot-sales")
     public ResponseEntity hotSales(
-            int discountWeight,
-            int urgencyWeight,
-            Pageable pageable
+            @RequestParam(defaultValue = "20") int size
     ) {
-        Page<HotSaleProduct> hotSales = this.projection.findHotSales(discountWeight, urgencyWeight, pageable);
-        return ResponseEntity.ok(SearchResponse.from(hotSales, pageable));
+        var session = this.context.getBean(HotSalesRecommender.class);
+        session.load(Optional.empty(), Optional.empty(), size);
+        return ResponseEntity.ok(session.getItems());
     }
 
-    @DeleteMapping("/{productId}")
-    @PreAuthorize("hasRole('SELLER')")
-    public ResponseEntity delete(
+    @GetMapping("/around-you")
+    public ResponseEntity aroundYou(
             @AuthenticationPrincipal(expression = "claims['accountId']") String accountId,
-            @PathVariable String productId
+            @RequestParam(defaultValue = "20") int size
     ) {
-        this.commandHandler.remove(accountId, productId);
-        return ResponseEntity.noContent().build();
+        var session = this.context.getBean(CollaborativeRecommender.class);
+        session.load(Optional.of(accountId), Optional.empty(), size);
+        return ResponseEntity.ok(session.getItems());
     }
 
-    @GetMapping("/{productId}/similar")
-    public ResponseEntity similar(
-            @PathVariable String productId,
-            @PageableDefault(
-                    sort = {"ratingCount", "ratingScore"},
-                    direction = Sort.Direction.DESC
-            ) Pageable pageable
+    @GetMapping("/same-as-bought")
+    public ResponseEntity sameAsBought(
+            @AuthenticationPrincipal(expression = "claims['accountId']") String accountId,
+            @RequestParam(defaultValue = "20") int size
     ) {
-        var accountId = SecurityUtils.getAccountId();
-        var products = this.queryHandler.getSimilar(accountId, productId, pageable);
-        return ResponseEntity.ok(SearchResponse.from(products, pageable));
+        var session = this.context.getBean(ContentRecommender.class);
+        session.load(Optional.of(accountId), Optional.empty(), size);
+        return ResponseEntity.ok(session.getItems());
     }
 
     @GetMapping("/discovery")
     public ResponseEntity discover(
-            Pageable pageable
-    ) {
+            @RequestParam(required = false) String token,
+            @RequestParam(defaultValue = "20") int pageSize
+    ) throws IOException {
         var accountId = SecurityUtils.getAccountId();
-        var products = this.queryHandler.discover(accountId, pageable);
-        return ResponseEntity.ok(DiscoveryResponse.from(products, pageable));
+        var response = this.queryHandler.discover(accountId, token, pageSize);
+        return ResponseEntity.ok(response);
     }
 }

@@ -1,86 +1,85 @@
 package com.uit.e_commerce_recommendation_engine.product.application.query;
 
-import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.projection.JpaCheckoutProjection;
-import com.uit.e_commerce_recommendation_engine.product.application.port.ProductRepository;
-import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
-import com.uit.e_commerce_recommendation_engine.product.domain.Product;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaProductProjection;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.JpaRecommendationProjection;
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.vector.JpaRecommendation;
+import com.uit.e_commerce_recommendation_engine.product.application.port.Recommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.best_seller.BestSellersRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.collaborative_filtered.CollaborativeRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.content_filtered.ContentRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.cursor_based.CompositeCursor;
+import com.uit.e_commerce_recommendation_engine.product.application.query.hot_sale.HotSalesRecommender;
+import com.uit.e_commerce_recommendation_engine.product.application.query.merger.Interleaver;
+import com.uit.e_commerce_recommendation_engine.product.application.query.random_chosen.FallbackService;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.utility.CodecService;
+import com.uit.e_commerce_recommendation_engine.product.presentation.view.DiscoveryResponse;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.io.IOException;
+import java.util.*;
 
 @Component
 public class ProductQueryHandler {
-    private final ProductRepository repo;
-    private final ProductVectorRepository vector;
-    private final JpaProductProjection productPro;
-    private final JpaCheckoutProjection orderPro;
-    private final JpaRecommendationProjection recPro;
+    private final CodecService codecService;
+    private final ApplicationContext context;
+    private final FallbackService fallback;
 
     public ProductQueryHandler(
-            ProductRepository repo,
-            ProductVectorRepository vector,
-            JpaProductProjection productPro,
-            JpaCheckoutProjection orderPro,
-            JpaRecommendationProjection recPro
+            CodecService codecService, ApplicationContext context, FallbackService fallback
     ) {
-        this.repo = repo;
-        this.vector = vector;
-        this.productPro = productPro;
-        this.orderPro = orderPro;
-        this.recPro = recPro;
+        this.codecService = codecService;
+        this.context = context;
+        this.fallback = fallback;
     }
 
-    public Page<JpaSummarizedProduct> getSimilar(Optional<String> accountId, String productId, Pageable pageable) {
-        List<String> boughtProducts = new ArrayList<>();
-        accountId.ifPresent(id -> boughtProducts.addAll(this.orderPro.getManyBoughtByAccountId(id)));
-
-        Product product = this.repo.getById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Product does not exist"));
-
-        SimilarProductQuery query = SimilarProductQuery.Builder()
-                .exclude(boughtProducts)
-                .build();
-        List<String> productIds = this.vector.getSimilar(product, pageable, query);
-        return this.productPro.getManySummarizedByIdIn(productIds, pageable);
+    public DiscoveryResponse<? extends JpaSummarizedProduct> discover(Optional<String> accountId, String encodedCursor, int pageSize) throws IOException {
+        System.out.println(encodedCursor);
+        var cursor = this.codecService.decode(encodedCursor, CompositeCursor.class);
+        var recommenders = this.retrieve(accountId, cursor, pageSize);
+        var interleaver = cursor.map(guide -> new Interleaver(guide.getSeenIds())).orElseGet(Interleaver::new);
+        var merged = interleaver.interleave(recommenders.stream()
+                .map(Recommender::getItems)
+                .toList(), pageSize);
+        var complemented = this.complement(merged, pageSize);
+        var updatedCursor = new CompositeCursor(recommenders, interleaver.getSeenIds());
+        var encoded = this.codecService.encode(updatedCursor);
+        return DiscoveryResponse.from(complemented, encoded);
     }
 
-    public List<JpaSummarizedProduct> discover(Optional<String> accountId, Pageable pageable) {
-        List<String> recommendedIds = List.of();
-        List<JpaSummarizedProduct> recommendedProducts = new ArrayList<>();
-        if (accountId.isPresent()){
-            recommendedIds = this.recPro.findByAccountId(accountId.get(), pageable).stream()
-                    .map(JpaRecommendation::getProductId)
-                    .toList();
-            recommendedProducts.addAll(this.productPro
-                    .getManySummarizedByIdIn(recommendedIds, pageable)
-                    .toList());
-        }
+    private List<JpaSummarizedProduct> complement(List<JpaSummarizedProduct> merged, int pageSize) {
+        int remaining = pageSize - merged.size();
+        if (remaining <= 0)
+            return merged;
 
-        int remaining = pageable.getPageSize() - recommendedIds.size();
-        if (remaining > 0) {
-            List<String> excluded = new ArrayList<>();
-            accountId.ifPresent(id -> excluded.addAll(this.orderPro.getManyBoughtByAccountId(id)));
-            excluded.addAll(recommendedIds);
-            // This line exists because JPA/SpringData is going to pass null if the list is empty
-            // This should be handled by one of JPA/SpringData implementations
-            if (excluded.isEmpty())
-                excluded.add("EMPTY");
+        List<JpaSummarizedProduct> complemented = new ArrayList<>(merged);
+        complemented.addAll(this.fallback.complement(remaining));
+        return complemented;
+    }
 
-            var remainingPageable = PageRequest.ofSize(remaining);
-            recommendedProducts.addAll(this.productPro
-                    .getManyRandomSummarizedByExcluding(excluded, remainingPageable)
-                    .toList());
-        }
+    private List<Recommender<JpaSummarizedProduct>> retrieve(
+            Optional<String> accountId,
+            final Optional<CompositeCursor> cursor,
+            final int pageSize
+    ) {
+        if (pageSize <= 0)
+            return List.of();
 
-        return recommendedProducts;
+        List<Recommender<JpaSummarizedProduct>> recommenders = List.of(
+                this.context.getBean(BestSellersRecommender.class),
+                this.context.getBean(HotSalesRecommender.class),
+                this.context.getBean(ContentRecommender.class),
+                this.context.getBean(CollaborativeRecommender.class)
+        );
+
+        int total_weight = recommenders.stream()
+                .mapToInt(Recommender::getWeight)
+                .sum();
+        float sizePerWeight = 1.0f * pageSize / total_weight;
+
+        if (total_weight <= 0)
+            return List.of();
+
+        recommenders.parallelStream().forEach(r -> r.load(accountId, cursor, sizePerWeight));
+
+        return recommenders;
     }
 }

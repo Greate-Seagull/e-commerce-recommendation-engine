@@ -1,6 +1,5 @@
 package com.uit.e_commerce_recommendation_engine.batch;
 
-import com.uit.e_commerce_recommendation_engine.config.AppConfig;
 import com.uit.e_commerce_recommendation_engine.product.application.command.ProductCommandHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.Job;
@@ -12,17 +11,10 @@ import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.uit.common_models.RecommendationArgs;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("/batch")
@@ -34,6 +26,7 @@ public class BatchController {
     private final Job syncSurrogateProductIds;
     private final Job hydrateRecommendations;
     private final Job refreshRecommendations;
+    private final Job vectorizeProducts;
 
     private final ProductCommandHandler productCommandHandler;
 
@@ -44,6 +37,7 @@ public class BatchController {
             @Qualifier("syncSurrogateProductIdsJob") Job syncSurrogateProductIds,
             @Qualifier("hydrateRecommendationsJob") Job hydrateRecommendations,
             @Qualifier("refreshRecommendationsJob") Job refreshRecommendations,
+            @Qualifier("vectorizeProductsJob") Job vectorizeProducts,
             ProductCommandHandler productCommandHandler
     ) {
         this.jobOperator = jobOperator;
@@ -52,6 +46,7 @@ public class BatchController {
         this.syncSurrogateProductIds = syncSurrogateProductIds;
         this.hydrateRecommendations = hydrateRecommendations;
         this.refreshRecommendations = refreshRecommendations;
+        this.vectorizeProducts = vectorizeProducts;
         this.productCommandHandler = productCommandHandler;
     }
 
@@ -130,6 +125,17 @@ public class BatchController {
                 .toJobParameters();
 
         this.jobOperator.start(refreshRecommendations, params);
+
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("products/vectorize")
+    public ResponseEntity vectorize () throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
+        JobParameters params = new JobParametersBuilder()
+                .addLong("timestamp", System.currentTimeMillis())
+                .toJobParameters();
+
+        this.jobOperator.start(vectorizeProducts, params);
 
         return ResponseEntity.accepted().build();
     }
