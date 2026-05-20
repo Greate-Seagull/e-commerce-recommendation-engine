@@ -1,9 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -23,35 +24,50 @@ import javax.crypto.spec.SecretKeySpec;
 @EnableMethodSecurity
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {
-            "/auth/sign-up",
-            "/auth/sign-in",
+            "/public/**",
             "/v3/**", "/swagger-ui/**"
-    };
-    private final String[] GET_PUBLIC_ENDPOINTS = {
-            "/products",
-            "/products/**"
     };
 
     @Value("${app.token.secret}")
     private String secret;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(AbstractHttpConfigurer::disable)
+    @Order(1)
+    public SecurityFilterChain publicFilterChain(HttpSecurity http) {
+
+        http
+                .securityMatcher(PUBLIC_ENDPOINTS)
+                .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                                .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
-                                .anyRequest().authenticated()
-                )
+                );
+        return http.build();
+    }
 
+    @Bean
+    @Order(2)
+    public SecurityFilterChain apiFilterChain(HttpSecurity http) {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(request ->
+                        request.anyRequest().authenticated()
+                )
                 .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwtConfigurer ->
-                                jwtConfigurer.decoder(jwtDecoder())
-                                        .jwtAuthenticationConverter(authenticationConverter())
-                        )
+                        oauth2
+                                .authenticationEntryPoint(((request, response, authException) -> {
+                                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                    response.setContentType("text/plain;charset=UTF-8");
+                                    var cause = authException.getCause() == null ? authException : authException.getCause();
+                                    response.getWriter().write(cause.getMessage());
+                                }))
+                                .jwt(jwtConfigurer ->
+                                        jwtConfigurer.decoder(jwtDecoder())
+                                                .jwtAuthenticationConverter(authenticationConverter())
+                                )
                 );
         return http.build();
     }

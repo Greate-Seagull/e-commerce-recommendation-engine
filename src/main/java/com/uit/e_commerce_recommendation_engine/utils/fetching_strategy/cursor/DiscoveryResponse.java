@@ -4,7 +4,7 @@ import java.util.List;
 
 public record DiscoveryResponse<T>(
         List<T> data,
-        Metadata metdata
+        Metadata metadata
 ) {
     public static <T> DiscoveryResponse<T> from(List<T> items, String cursor) {
         return new DiscoveryResponse<>(

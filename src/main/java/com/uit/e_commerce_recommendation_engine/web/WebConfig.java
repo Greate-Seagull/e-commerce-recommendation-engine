@@ -1,6 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.web;
 
 import com.uit.e_commerce_recommendation_engine.account.presentation.utility.CurrentAccountResolver;
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.page.SafePageableArgumentResolver;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -14,13 +15,19 @@ import static org.springframework.data.web.config.EnableSpringDataWebSupport.Pag
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 public class WebConfig implements WebMvcConfigurer {
     private final CurrentAccountResolver currentAccountResolver;
+    private final SafePageableArgumentResolver safePageableArgumentResolver;
 
-    public WebConfig(CurrentAccountResolver currentAccountResolver) {
+    public WebConfig(
+            CurrentAccountResolver currentAccountResolver,
+            SafePageableArgumentResolver safePageableArgumentResolver
+    ) {
         this.currentAccountResolver = currentAccountResolver;
+        this.safePageableArgumentResolver = safePageableArgumentResolver;
     }
 
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
         resolvers.add(this.currentAccountResolver);
+        resolvers.add(this.safePageableArgumentResolver);
     }
 }

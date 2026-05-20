@@ -31,7 +31,7 @@ public class RequestedItem {
 
     public BoughtItem print() {
         String promotionId = null;
-        float discountValue = 0;
+        int discountValue = 0;
         if (promotion != null) {
             promotionId = promotion.getId();
             discountValue = promotion.getValue();

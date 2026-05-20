@@ -19,18 +19,6 @@ public class AuthenticationController {
         this.commandHandler = commandHandler;
     }
 
-    @PostMapping("/sign-up")
-    public ResponseEntity signUp(@RequestBody AccountCreation request) {
-        String token = this.commandHandler.signUp(request);
-        return ResponseEntity.ok(token);
-    }
-
-    @PostMapping("/sign-in")
-    public ResponseEntity signIn(@RequestBody AccountCreation request) {
-        String token = this.commandHandler.signIn(request);
-        return ResponseEntity.ok(token);
-    }
-
     @PostMapping("/authorize-seller")
     @PreAuthorize("hasRole('BUYER')")
     public ResponseEntity authorizeSeller() {

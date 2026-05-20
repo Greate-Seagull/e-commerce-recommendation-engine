@@ -9,7 +9,7 @@ import com.uit.e_commerce_recommendation_engine.product.application.query.core.r
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.JpaSummarizedProduct;
 import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.CompositeCursor;
 import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.cursor.DiscoveryResponse;
-import com.uit.e_commerce_recommendation_engine.utils.merger.Interleaver;
+import com.uit.e_commerce_recommendation_engine.utils.merger.RoundRobinInterleaver;
 import com.uit.e_commerce_recommendation_engine.utils.serialization.CodecService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -37,7 +37,7 @@ public class ProductQueryHandler {
         System.out.println(encodedCursor);
         var cursor = this.codecService.decode(encodedCursor, CompositeCursor.class);
         var recommenders = this.retrieve(accountId, cursor, pageSize);
-        var interleaver = cursor.map(guide -> new Interleaver(guide.getSeenIds())).orElseGet(Interleaver::new);
+        var interleaver = cursor.map(guide -> new RoundRobinInterleaver(guide.getSeenIds())).orElseGet(RoundRobinInterleaver::new);
         var merged = interleaver.interleave(recommenders.stream()
                 .map(Recommender::getItems)
                 .toList(), pageSize);

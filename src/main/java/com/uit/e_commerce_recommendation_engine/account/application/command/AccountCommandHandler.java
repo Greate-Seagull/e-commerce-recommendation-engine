@@ -7,6 +7,7 @@ import com.uit.e_commerce_recommendation_engine.account.domain.Account;
 import com.uit.e_commerce_recommendation_engine.account.domain.Role;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountCreation;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
+import com.uit.e_commerce_recommendation_engine.web.AppException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
 
@@ -30,7 +31,7 @@ public class AccountCommandHandler {
     public String signUp(AccountCreation request) {
         boolean isExist = this.repo.exist(request.username());
         if (isExist)
-            throw new IllegalArgumentException("Username already exists");
+            throw new AppException("Username already exists");
 
         String hashed = this.crypto.hash(request.password());
         Account account = Account.create(request.username(), hashed);
@@ -40,17 +41,17 @@ public class AccountCommandHandler {
 
     public String signIn(AccountCreation request) {
         Account account = this.repo.getByUsername(request.username())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid username or password"));
+                .orElseThrow(() -> new AppException("Invalid username or password"));
 
         if (!this.crypto.matches(request.password(), account.getPassword()))
-            throw new IllegalArgumentException("Invalid username or password");
+            throw new AppException("Invalid username or password");
 
         return this.token.generate(account.getId(), account.getRoles());
     }
 
     public String authorizeSeller(String accountId) {
         Account account = this.repo.getById(accountId)
-                .orElseThrow(() -> new IllegalArgumentException("Account does not exist"));
+                .orElseThrow(() -> new AppException("Account does not exist"));
         account.grant(Role.SELLER);
         this.repo.save(account);
         return this.token.generate(account.getId(), account.getRoles());

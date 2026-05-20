@@ -2,6 +2,7 @@ package com.uit.e_commerce_recommendation_engine.promotion.domain;
 
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionCreation;
+import com.uit.e_commerce_recommendation_engine.web.AppException;
 
 import java.time.ZonedDateTime;
 import java.util.HashSet;
@@ -12,7 +13,7 @@ import java.util.UUID;
 public class Promotion {
     private String id;
     private String accountId;
-    private float value;
+    private int value;
     private PromotionType type;
     private ZonedDateTime expiry;
     private Set<String> products = new HashSet<>();
@@ -20,7 +21,7 @@ public class Promotion {
     private Promotion() {
     }
 
-    public Promotion(String id, String accountId, float value, PromotionType type, ZonedDateTime expiry, Set<String> products) {
+    public Promotion(String id, String accountId, int value, PromotionType type, ZonedDateTime expiry, Set<String> products) {
         this.id = id;
         this.accountId = accountId;
         this.value = value;
@@ -46,7 +47,7 @@ public class Promotion {
         return accountId;
     }
 
-    public float getValue() {
+    public int getValue() {
         return value;
     }
 
@@ -60,9 +61,9 @@ public class Promotion {
 
     private void setExpiry(ZonedDateTime expiry) {
         if (expiry == null)
-            throw new IllegalArgumentException("Promotion expiry cannot be null");
+            throw new AppException("Promotion expiry cannot be null");
         if (expiry.isBefore(ZonedDateTime.now()))
-            throw new IllegalArgumentException("Promotion expiry cannot be before current date");
+            throw new AppException("Promotion expiry cannot be before current date");
         this.expiry = expiry;
     }
 
@@ -70,7 +71,7 @@ public class Promotion {
         return products;
     }
 
-    private void setDiscount(float value, PromotionType type) {
+    private void setDiscount(int value, PromotionType type) {
         switch (type) {
             case FIXED:
                 this.setFixedValue(value);
@@ -79,20 +80,20 @@ public class Promotion {
                 this.setPercentageValue(value);
                 break;
             default:
-                throw new IllegalArgumentException("Invalid promotion type");
+                throw new AppException("Invalid promotion type");
         }
         this.type = type;
     }
 
-    private void setPercentageValue(float value) {
-        if (value <= 0 || value > 1)
-            throw new IllegalArgumentException("Promotion value for percentage type must be greater than 0 and less than or equal to 1");
+    private void setPercentageValue(int value) {
+        if (value <= 0 || value > 100)
+            throw new AppException("Promotion value for percentage type must be between 1 and 100");
         this.value = value;
     }
 
-    private void setFixedValue(float value) {
+    private void setFixedValue(int value) {
         if (value < 1)
-            throw new IllegalArgumentException("Promotion value for fixed type must be greater than or equal to 1");
+            throw new AppException("Promotion value for fixed type must be greater than or equal to 1");
         this.value = value;
     }
 
@@ -102,13 +103,12 @@ public class Promotion {
 
     public int discountPrice(Product product) {
         if (this.isExpired())
-            throw new IllegalArgumentException(String.format("Promotion %s has expired", this.getId()));
+            throw new AppException(String.format("Promotion %s has expired", this.getId()));
         if (!this.canBeAppliedTo(product.getId()))
-            throw new IllegalArgumentException(String.format("Promotion %s cannot be applied to product %s", this.getId(), product.getId()));
+            throw new AppException(String.format("Promotion %s cannot be applied to product %s", this.getId(), product.getId()));
         return switch (this.type) {
-            case FIXED -> (int) Math.max(0, product.getPrice() - value);
-            case PERCENTAGE -> (int) (product.getPrice() * (1.0 - value));
-            default -> throw new IllegalArgumentException("Invalid promotion type");
+            case FIXED -> Math.max(0, product.getPrice() - value);
+            case PERCENTAGE -> product.getPrice() / 100 * (100 - value);
         };
     }
 
@@ -122,11 +122,11 @@ public class Promotion {
 
     public void apply(List<Product> products, String accountId) {
         if (!this.isOwnedBy(accountId))
-            throw new IllegalArgumentException("Promotion is owned by another account");
+            throw new AppException("Promotion is owned by another account");
 
         for (Product product : products) {
             if (!product.isOwnedBy(accountId))
-                throw new IllegalArgumentException("Product is owned by another account");
+                throw new AppException("Product is owned by another account");
         }
 
         for (Product product : products)

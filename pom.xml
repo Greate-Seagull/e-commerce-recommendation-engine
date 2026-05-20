@@ -32,6 +32,7 @@
 		<lombok.version>1.18.42</lombok.version>
 		<spark.version>4.1.1</spark.version>
 		<scala.binary.version>2.13</scala.binary.version>
+		<hibernate-processor.version>7.3.4.Final</hibernate-processor.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -110,6 +111,18 @@
 			<artifactId>common-models</artifactId>
 			<version>1.0-SNAPSHOT</version>
 		</dependency>
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-processor</artifactId>
+			<version>${hibernate-processor.version}</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.querydsl</groupId>
+			<artifactId>querydsl-jpa</artifactId>
+			<version>${querydsl.version}</version>
+			<classifier>jakarta</classifier>
+		</dependency>
 <!--		<dependency>-->
 <!--			<groupId>org.springframework.kafka</groupId>-->
 <!--			<artifactId>spring-kafka</artifactId>-->
@@ -154,6 +167,17 @@
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok-mapstruct-binding</artifactId>
 							<version>0.2.0</version>
+						</path>
+						<path>
+							<groupId>org.hibernate.orm</groupId>
+							<artifactId>hibernate-processor</artifactId>
+							<version>${hibernate-processor.version}</version>
+						</path>
+						<path>
+							<groupId>com.querydsl</groupId>
+							<artifactId>querydsl-apt</artifactId>
+							<version>${querydsl.version}</version>
+							<classifier>jakarta</classifier>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>

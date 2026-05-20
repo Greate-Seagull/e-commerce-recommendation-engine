@@ -11,24 +11,24 @@ import java.util.Collection;
 @Table(name = "accounts")
 @Getter
 @Setter
-public class JpaAccount implements Persistable<String> {
+public class JpaAccount {
     @Id
     private String id;
     private String username;
     private String password;
     private Collection<String> roles;
 
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    @PostPersist
-    @PostLoad
-    public void markNotNew() {
-        isNew = false;
-    }
+//    @Transient
+//    private boolean isNew = true;
+//
+//    @Override
+//    public boolean isNew() {
+//        return isNew;
+//    }
+//
+//    @PostPersist
+//    @PostLoad
+//    public void markNotNew() {
+//        isNew = false;
+//    }
 }

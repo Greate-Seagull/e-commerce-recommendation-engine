@@ -1,5 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.account.domain;
 
+import com.uit.e_commerce_recommendation_engine.web.AppException;
+
 public enum Role {
     BUYER,
     SELLER;
@@ -9,6 +11,6 @@ public enum Role {
             if (value.name().equalsIgnoreCase(role))
                 return value;
         }
-        throw new IllegalArgumentException(String.format("Requested role is invalid %s", role));
+        throw new AppException(String.format("Requested role is invalid %s", role));
     }
 }

@@ -1,5 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.account.domain;
 
+import com.uit.e_commerce_recommendation_engine.web.AppException;
+
 import java.util.*;
 
 public class Account {
@@ -48,7 +50,7 @@ public class Account {
 
     private void setUsername(String username) {
         if (username == null || username.isBlank())
-            throw new IllegalArgumentException("Username cannot be null or blank");
+            throw new AppException("Username cannot be null or blank");
         this.username = username;
     }
 

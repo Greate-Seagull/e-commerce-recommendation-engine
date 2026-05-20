@@ -5,7 +5,7 @@ public record BoughtItem(
         int quantity,
         int barePrice,
         String promotionId,
-        double discountValue,
+        int discountValue,
         int total
 ) {
 }

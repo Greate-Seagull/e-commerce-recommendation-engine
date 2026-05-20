@@ -12,4 +12,6 @@ public interface MapStructPromotionMapper {
     Promotion toDomain(JpaPromotion jpaPromotion);
 
     CompletePromotion toComplete(Promotion promotion);
+
+    CompletePromotion toSummarized(JpaPromotion jpaPromotion);
 }

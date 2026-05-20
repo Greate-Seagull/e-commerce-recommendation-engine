@@ -40,7 +40,6 @@ public class Cart {
     }
 
     public void add(CompleteLineItem lineitem) {
-        this.items.keySet().forEach(System.out::println);
         if (this.items.containsKey(lineitem.productId()))
             throw new IllegalArgumentException("Line item already exists");
         LineItem item = new LineItem(

@@ -7,9 +7,9 @@ public class Checkout {
     private String id;
     private String accountId;
     private List<BoughtItem> items;
-    private int total;
+    private long total;
 
-    public Checkout(String id, String accountId, List<BoughtItem> items, int total) {
+    public Checkout(String id, String accountId, List<BoughtItem> items, long total) {
         this.id = id;
         this.accountId = accountId;
         this.items = items;
@@ -19,7 +19,7 @@ public class Checkout {
     private Checkout() {
     }
 
-    public static Checkout create(List<BoughtItem> items, int total, String accountId) {
+    public static Checkout create(List<BoughtItem> items, long total, String accountId) {
         var checkout = new Checkout();
         checkout.id = UUID.randomUUID().toString();
         checkout.accountId = accountId;
@@ -40,7 +40,7 @@ public class Checkout {
         return items;
     }
 
-    public int getTotal() {
+    public long getTotal() {
         return total;
     }
 }

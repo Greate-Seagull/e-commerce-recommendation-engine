@@ -2,9 +2,9 @@ package com.uit.e_commerce_recommendation_engine.utils.merger;
 
 import java.util.*;
 
-public record Interleaver(Set<String> seenIds) {
+public record RoundRobinInterleaver(Set<String> seenIds) {
 
-    public Interleaver() {
+    public RoundRobinInterleaver() {
         this(new HashSet<>());
     }
 

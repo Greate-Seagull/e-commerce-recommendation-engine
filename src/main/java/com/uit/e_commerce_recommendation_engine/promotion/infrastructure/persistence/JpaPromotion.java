@@ -1,5 +1,7 @@
 package com.uit.e_commerce_recommendation_engine.promotion.infrastructure.persistence;
 
+import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.page.SortableField;
+import com.uit.e_commerce_recommendation_engine.promotion.domain.PromotionType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,8 +17,11 @@ public class JpaPromotion {
     @Id
     private String id;
     private String accountId;
-    private float value;
-    private String type;
+    @SortableField(isDefault = true)
+    private int value;
+    @Enumerated(EnumType.STRING)
+    private PromotionType type;
+    @SortableField
     private ZonedDateTime expiry;
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(

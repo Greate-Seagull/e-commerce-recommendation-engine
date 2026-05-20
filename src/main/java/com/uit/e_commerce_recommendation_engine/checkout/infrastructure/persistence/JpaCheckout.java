@@ -15,5 +15,5 @@ public class JpaCheckout {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "checkoutId")
     private List<JpaBoughtItem> items;
-    private int total;
+    private long total;
 }

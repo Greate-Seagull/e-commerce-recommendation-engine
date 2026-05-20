@@ -3,6 +3,7 @@ package com.uit.e_commerce_recommendation_engine.account.infrastructure.config;
 import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.domain.Account;
+import com.uit.e_commerce_recommendation_engine.account.infrastructure.persistence.JpaAccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
@@ -17,6 +18,9 @@ import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.data.RepositoryItemWriter;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
+import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemWriterBuilder;
@@ -27,6 +31,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,6 +85,19 @@ public class SpringBatchUploadAccountsConfig {
     }
 
     @Bean
+    public ItemWriter<Account> accountJdbcWriter(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<Account>()
+                .dataSource(dataSource)
+                .sql("""
+                        INSERT INTO accounts ON (username, password, roles)
+                        VALUES (:username, :password, :roles)
+                        ON CONFLICT DO NOTHING
+                        """)
+                .beanMapped()
+                .build();
+    }
+
+//    @Bean
     ItemWriter<Account> accountWriter(AccountRepository repo) {
         return chunk -> {
             List<Account> accounts = new ArrayList<>(chunk.getItems());
@@ -89,10 +107,10 @@ public class SpringBatchUploadAccountsConfig {
 
     //    @Bean
     ItemWriter<Account> accountWriter() {
-        String path = "D:/data/processed-data/spring-batch-account-test.csv";
+        final String PATH = "D:/data/processed-data/spring-batch-account-test.csv";
         return new FlatFileItemWriterBuilder<Account>()
                 .name("account-writer")
-                .resource(new FileSystemResource(path))
+                .resource(new FileSystemResource(PATH))
                 .delimited()
                 .delimiter(",")
                 .names("id", "username", "password", "roles")
@@ -111,10 +129,9 @@ public class SpringBatchUploadAccountsConfig {
             @Override
             public void beforeStep(StepExecution stepExecution) {
                 String filePath = stepExecution.getJobParameters().getString("filePath");
-//                System.out.println("Starting step with file: " + filePath);
                 if (filePath == null)
                     return;
-                if (reader instanceof FlatFileItemReader fileReader)
+                if (reader instanceof FlatFileItemReader<AccountUpload> fileReader)
                     fileReader.setResource(new FileSystemResource(filePath));
             }
         };

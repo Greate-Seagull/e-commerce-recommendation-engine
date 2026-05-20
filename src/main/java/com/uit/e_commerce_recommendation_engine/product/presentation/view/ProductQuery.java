@@ -18,7 +18,5 @@ public record ProductQuery(
 
         Integer minSellingCount,
         Integer maxSellingCount
-
-//        String similar
 ) {
 }
