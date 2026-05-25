@@ -29,4 +29,19 @@ public class SpringDataPromotionRepository implements PromotionRepository {
     public Optional<Promotion> getById(String promotionId) {
         return this.promotionRepo.findById(promotionId).map(this.mapper::toDomain);
     }
+
+    @Override
+    public Optional<Promotion> getById(String promotionId, String accountId) {
+        return this.promotionRepo.findByIdAndAccountId(promotionId, accountId).map(this.mapper::toDomain);
+    }
+
+    @Override
+    public void deleteById(String promotionId, String accountId) {
+        this.promotionRepo.deleteByIdAndAccountId(promotionId, accountId);
+    }
+
+    @Override
+    public boolean existsByAccountId(String accountId, String promotionId) {
+        return this.promotionRepo.existsByIdAndAccountId(promotionId, accountId);
+    }
 }

@@ -10,8 +10,11 @@ public record PromotionQuery(
         Integer fromValue,
         Integer toValue,
 
-        ZonedDateTime fromExpiry,
-        ZonedDateTime toExpiry,
+        ZonedDateTime minValidFrom,
+        ZonedDateTime maxValidFrom,
+
+        ZonedDateTime minValidTo,
+        ZonedDateTime maxValidTo,
 
         PromotionType type
 ) {

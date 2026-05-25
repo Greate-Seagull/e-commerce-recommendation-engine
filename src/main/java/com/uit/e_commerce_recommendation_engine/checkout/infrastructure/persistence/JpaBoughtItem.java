@@ -1,6 +1,6 @@
 package com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence;
 
-import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.JpaProduct;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.repository.JpaProduct;
 import com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.page.SortableField;
 import jakarta.persistence.*;
 import lombok.Data;

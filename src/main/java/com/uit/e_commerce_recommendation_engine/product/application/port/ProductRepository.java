@@ -16,4 +16,6 @@ public interface ProductRepository {
     void saveMany(Collection<Product> products);
 
     void deleteById(String id);
+
+    boolean existsByIdInAndAccountIdNot(List<String> productIds, String accountId);
 }

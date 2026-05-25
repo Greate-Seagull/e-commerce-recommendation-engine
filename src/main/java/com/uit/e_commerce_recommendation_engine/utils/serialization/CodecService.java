@@ -2,6 +2,7 @@ package com.uit.e_commerce_recommendation_engine.utils.serialization;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 @Component
+@Slf4j
 public class CodecService {
     private final ObjectMapper mapper;
 
@@ -30,7 +32,8 @@ public class CodecService {
             return Optional.empty();
         try {
             return decodeCore(token, type);
-        } catch (IOException e) {
+        } catch (Exception e) {
+            log.warn(e.getMessage());
             return Optional.empty();
         }
     }

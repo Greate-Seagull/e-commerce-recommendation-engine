@@ -3,8 +3,8 @@ package com.uit.e_commerce_recommendation_engine.account.infrastructure.config;
 import com.uit.e_commerce_recommendation_engine.account.application.command.AccountCommandHandler;
 import com.uit.e_commerce_recommendation_engine.account.application.port.AccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.domain.Account;
-import com.uit.e_commerce_recommendation_engine.account.infrastructure.persistence.JpaAccountRepository;
 import com.uit.e_commerce_recommendation_engine.account.presentation.view.AccountUpload;
+import com.uit.e_commerce_recommendation_engine.batch.domain.JobNames;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -18,8 +18,6 @@ import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.batch.infrastructure.item.ItemWriter;
-import org.springframework.batch.infrastructure.item.data.RepositoryItemWriter;
-import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
 import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
@@ -45,7 +43,7 @@ public class SpringBatchUploadAccountsConfig {
             JobRepository jobRepository,
             @Qualifier("uploadStep") Step uploadStep
     ) {
-        return new JobBuilder("upload-job", jobRepository)
+        return new JobBuilder(JobNames.UPLOAD_ACCOUNTS.getJobName(), jobRepository)
                 .start(uploadStep)
                 .listener(cleanUpListener())
                 .build();
@@ -58,7 +56,7 @@ public class SpringBatchUploadAccountsConfig {
                     ItemProcessor<AccountUpload, Account> processor,
                     @Qualifier("stepWorkerExecutor") AsyncTaskExecutor executor
     ) {
-        return new StepBuilder("upload-step", jobRepository)
+        return new StepBuilder(JobNames.UPLOAD_ACCOUNTS.getStepName(), jobRepository)
                 .<AccountUpload, Account>chunk(500)
                 .reader(reader)
                 .processor(processor)
@@ -97,7 +95,7 @@ public class SpringBatchUploadAccountsConfig {
                 .build();
     }
 
-//    @Bean
+    //    @Bean
     ItemWriter<Account> accountWriter(AccountRepository repo) {
         return chunk -> {
             List<Account> accounts = new ArrayList<>(chunk.getItems());

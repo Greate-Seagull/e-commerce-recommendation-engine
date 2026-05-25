@@ -3,6 +3,8 @@ package com.uit.e_commerce_recommendation_engine.promotion.infrastructure.utilit
 import com.uit.e_commerce_recommendation_engine.promotion.domain.Promotion;
 import com.uit.e_commerce_recommendation_engine.promotion.infrastructure.persistence.JpaPromotion;
 import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.CompletePromotion;
+import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionModification;
+import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.SummarizedPromotion;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -13,5 +15,7 @@ public interface MapStructPromotionMapper {
 
     CompletePromotion toComplete(Promotion promotion);
 
-    CompletePromotion toSummarized(JpaPromotion jpaPromotion);
+    SummarizedPromotion toSummarized(JpaPromotion jpaPromotion);
+
+    PromotionModification toModification(Promotion promotion);
 }

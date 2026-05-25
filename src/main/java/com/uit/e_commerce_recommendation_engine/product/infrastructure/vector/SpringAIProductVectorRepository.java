@@ -1,9 +1,9 @@
 package com.uit.e_commerce_recommendation_engine.product.infrastructure.vector;
 
 import com.uit.e_commerce_recommendation_engine.product.application.port.ProductVectorRepository;
-import com.uit.e_commerce_recommendation_engine.product.application.query.core.collaborative_filtered.SimilarProductQuery;
 import com.uit.e_commerce_recommendation_engine.product.domain.Product;
 import com.uit.e_commerce_recommendation_engine.product.domain.VectorizedProductMaterial;
+import com.uit.e_commerce_recommendation_engine.product.infrastructure.projection.core.collaborative_filtered.SimilarProductQuery;
 import org.jspecify.annotations.NonNull;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;

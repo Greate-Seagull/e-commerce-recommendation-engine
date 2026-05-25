@@ -48,11 +48,11 @@ spring:
 #    kafka:
 #        bootstrap-servers: localhost:9092
 #        producer:
-#            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#            id-serializer: org.apache.kafka.common.serialization.StringSerializer
 #            value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 #        consumer:
 #            group-id: recommendation-service
-#            key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#            id-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 #            value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
 #            auto-offset-reset: latest
 #            properties:
@@ -74,8 +74,9 @@ app:
         secret: 1e39c3f5b7b3f1fc8ddeaaa8e3c2654f9a5d2a43b26310056b4218c33cda29b5
         expiry: 24
     product:
-        popularity:
-            decay: 0.9
+        selling-decay: 0.5
+        sale-discount-weight: 1
+        sale-urgency-weight: 1
     recommendation:
         jar-path: /app/libs/recommendations-service.jar
         container-name: spark

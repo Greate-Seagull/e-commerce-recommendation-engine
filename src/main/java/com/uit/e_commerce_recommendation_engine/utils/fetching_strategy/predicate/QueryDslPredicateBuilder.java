@@ -2,16 +2,20 @@ package com.uit.e_commerce_recommendation_engine.utils.fetching_strategy.predica
 
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
-import com.querydsl.core.types.dsl.*;
-import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionQuery;
+import com.querydsl.core.types.dsl.ComparableExpression;
+import com.querydsl.core.types.dsl.NumberExpression;
+import com.querydsl.core.types.dsl.SimpleExpression;
+import com.querydsl.core.types.dsl.StringPath;
 import com.uit.e_commerce_recommendation_engine.checkout.infrastructure.persistence.QJpaBoughtItem;
 import com.uit.e_commerce_recommendation_engine.checkout.presentation.view.BoughtItemQuery;
 import com.uit.e_commerce_recommendation_engine.product.infrastructure.persistence.QJpaProduct;
 import com.uit.e_commerce_recommendation_engine.product.presentation.view.ProductQuery;
 import com.uit.e_commerce_recommendation_engine.promotion.infrastructure.persistence.QJpaPromotion;
+import com.uit.e_commerce_recommendation_engine.promotion.presentation.view.PromotionQuery;
 
 public class QueryDslPredicateBuilder {
-    private QueryDslPredicateBuilder() {}
+    private QueryDslPredicateBuilder() {
+    }
 
     private static Predicate like(StringPath queriedField, String queriedValue) {
         if (queriedValue == null || queriedValue.isBlank())
@@ -88,14 +92,16 @@ public class QueryDslPredicateBuilder {
                 ;
     }
 
-    public static Predicate from(PromotionQuery query, String   accountId) {
+    public static Predicate from(PromotionQuery query, String accountId) {
         QJpaPromotion promotion = QJpaPromotion.jpaPromotion;
         return new BooleanBuilder()
                 .and(exact(promotion.accountId, accountId))
                 .and(min(promotion.value, query.fromValue()))
                 .and(max(promotion.value, query.toValue()))
-                .and(min(promotion.expiry, query.fromExpiry()))
-                .and(max(promotion.expiry, query.toExpiry()))
+                .and(min(promotion.validFrom, query.minValidFrom()))
+                .and(max(promotion.validFrom, query.maxValidFrom()))
+                .and(min(promotion.validTo, query.minValidTo()))
+                .and(max(promotion.validTo, query.maxValidTo()))
                 .and(exact(promotion.type, query.type()))
                 ;
     }

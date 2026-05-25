@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/public/auth")
 public class PublicAuthenticationController {
     private final AccountCommandHandler commandHandler;
+
     public PublicAuthenticationController(AccountCommandHandler commandHandler) {
         this.commandHandler = commandHandler;
     }

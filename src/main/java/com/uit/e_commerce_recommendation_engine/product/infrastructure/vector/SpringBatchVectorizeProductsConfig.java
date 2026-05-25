@@ -13,6 +13,7 @@ import org.springframework.batch.infrastructure.item.database.builder.JdbcCursor
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.AsyncTaskExecutor;
 
 import javax.sql.DataSource;
 import java.util.ArrayList;
@@ -32,12 +33,14 @@ public class SpringBatchVectorizeProductsConfig {
     public Step vectorizeProductsStep(
             JobRepository jobRepo,
             @Qualifier("vectorizeProductsReader") ItemReader<VectorizedProductMaterial> reader,
-            @Qualifier("vectorizeProductsWriter") ItemWriter<VectorizedProductMaterial> writer
+            @Qualifier("vectorizeProductsWriter") ItemWriter<VectorizedProductMaterial> writer,
+            @Qualifier("stepWorkerExecutor") AsyncTaskExecutor taskExecutor
     ) {
         return new StepBuilder(JobNames.VECTORIZE_PRODUCTS.getStepName(), jobRepo)
                 .<VectorizedProductMaterial, VectorizedProductMaterial>chunk(500)
                 .reader(reader)
                 .writer(writer)
+                .taskExecutor(taskExecutor)
                 .faultTolerant()
                 .retry(Exception.class)
                 .retryLimit(3)
@@ -52,7 +55,7 @@ public class SpringBatchVectorizeProductsConfig {
                 .sql("""
                         SELECT id, name
                         FROM products
-                        ORDER BY id   
+                        ORDER BY id
                         """)
                 .rowMapper((rs, rowNum) ->
                         new VectorizedProductMaterial(

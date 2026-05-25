@@ -5,8 +5,9 @@ public enum JobNames {
     SYNC_SURROGATE_PRODUCT_IDS(),
     MATERIALIZE_CHECKOUTS(),
     HYDRATE_RECOMMENDATIONS(),
-    REFRESH_RECOMMENDATIONS(),
-    VECTORIZE_PRODUCTS();
+    REFRESH_COLLABORATIVE_SCORES(),
+    VECTORIZE_PRODUCTS(),
+    UPLOAD_ACCOUNTS();
     private final String normalizedName;
 
     JobNames() {

@@ -99,7 +99,17 @@ public class ProductCommandHandler {
     }
 
     public int buildRecommendations() {
-        var args = new RecommendationArgs(
+        var args = buildRecommendationArgs();
+
+        try {
+            return this.createSparkProcess(args);
+        } catch (IOException | InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private @NonNull RecommendationArgs buildRecommendationArgs() {
+        return new RecommendationArgs(
                 new RecommendationArgs.DatabaseArgs(
                         this.appConfig.table().interaction(),
                         this.appConfig.table().tempRecommendation(),
@@ -117,12 +127,6 @@ public class ProductCommandHandler {
                 ),
                 10
         );
-
-        try {
-            return this.createSparkProcess(args);
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     private int createSparkProcess(RecommendationArgs args) throws IOException, InterruptedException {
@@ -184,5 +188,18 @@ public class ProductCommandHandler {
                 || line.contains("SparkContext: Successfully stopped")
                 || line.contains("ERROR")
                 || line.contains("WARN");
+    }
+
+    public void buildAsyncRecommendations() throws IOException {
+        var args = buildRecommendationArgs();
+        this.createAsyncSparkProcess(args);
+    }
+
+    private void createAsyncSparkProcess(RecommendationArgs args) throws IOException {
+        List<String> command = buildProcessCommand(args);
+        ProcessBuilder builder = new ProcessBuilder(command);
+        builder.redirectErrorStream(false);
+        Process process = builder.start();
+        monitorProcess(process);
     }
 }

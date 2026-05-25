@@ -1,9 +1,10 @@
 package com.uit.e_commerce_recommendation_engine.account.infrastructure.persistence;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
 
 import java.util.Collection;
 

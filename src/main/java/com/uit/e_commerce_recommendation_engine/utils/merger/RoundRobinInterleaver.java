@@ -1,14 +1,23 @@
 package com.uit.e_commerce_recommendation_engine.utils.merger;
 
+import org.jspecify.annotations.NonNull;
+import org.springframework.stereotype.Component;
+
 import java.util.*;
 
-public record RoundRobinInterleaver(Set<String> seenIds) {
+@Component
+public class RoundRobinInterleaver {
 
-    public RoundRobinInterleaver() {
-        this(new HashSet<>());
-    }
+    public <T> Merged<T> interleave(
+            @NonNull Collection<? extends Iterator<T>> materials,
+            @NonNull Collection<?> excluded,
+            int totalNeed,
+            IdExtractor<T> idExtractor
+    ) {
+        var seenIds = new HashSet<Object>(excluded);
+        if (totalNeed == 0)
+            return new Merged<>(seenIds, Collections.emptyList());
 
-    public <T extends IdSupplier> List<T> interleave(List<Iterator<T>> materials, int totalNeed) {
         var linked = new LinkedList<>(materials);
         List<T> merged = new ArrayList<>();
         while (!linked.isEmpty()) {
@@ -22,15 +31,27 @@ public record RoundRobinInterleaver(Set<String> seenIds) {
                 }
 
                 var element = unit.next();
-                if (!this.seenIds.contains(element.getId())) {
+                var id = idExtractor.extract(element);
+                if (!seenIds.contains(id)) {
                     merged.add(element);
-                    seenIds.add(element.getId());
+                    seenIds.add(id);
                     if (merged.size() >= totalNeed)
-                        return merged;
+                        return new Merged<>(seenIds, merged);
                 }
             }
         }
 
-        return merged;
+        return new Merged<>(seenIds, merged);
+    }
+
+    @FunctionalInterface
+    public interface IdExtractor<T> {
+        Object extract(T supplier);
+    }
+
+    public record Merged<T>(
+            Set<Object> seenIds,
+            List<T> merged
+    ) {
     }
 }
