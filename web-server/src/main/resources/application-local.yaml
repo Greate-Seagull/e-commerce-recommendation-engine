@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/e_commerce_recommendation_engine?reWriteBatchedInserts=true
+    username: postgres
+    password: root
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      embedding:
+        options:
+          model: bge-m3
+app:
+  token:
+    secret: 1e39c3f5b7b3f1fc8ddeaaa8e3c2654f9a5d2a43b26310056b4218c33cda29b5
+    expiry: 24
+  recommendation:
+    jar-path: /app/libs/recommendations-service.jar
+    container-db-url: jdbc:postgresql://host.docker.internal:5432/e_commerce_recommendation_engine?reWriteBatchedInserts=true

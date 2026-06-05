@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL}
+      embedding:
+        options:
+          model: ${OLLAMA_MODEL}
+app:
+  token:
+    secret: ${TOKEN_SECRET}
+    expiry: ${TOKEN_EXPIRY}
+  recommendation:
+    jar-path: ${JOB_PATH}
+    load-table: flattened_bought_items
+    save-table: temp_recommendations
