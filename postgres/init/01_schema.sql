@@ -52,7 +52,8 @@ CREATE TABLE bought_items
     discount_value SMALLINT
 );
 
-CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE
+EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE applies
 (
@@ -77,7 +78,8 @@ CREATE TABLE cart_items
     PRIMARY KEY (account_id, product_id)
 );
 
-CREATE EXTENSION IF NOT EXISTS vector;
+CREATE
+EXTENSION IF NOT EXISTS vector;
 
 CREATE INDEX CONCURRENTLY idx_checkouts_account_id ON checkouts (account_id);
 CREATE INDEX CONCURRENTLY idx_bought_items_checkout_id ON bought_items (checkout_id);

@@ -13,7 +13,7 @@ public class PicocliRecommendationArgsParser {
     private final List<String> errors = new ArrayList<>();
 
     public PicocliRecommendationArgsParser() {
-        this.envArgs = new  EnvRecommendationArgs();
+        this.envArgs = new EnvRecommendationArgs();
         this.cliContract = new PicocliRecommendationArgsContract();
         this.cliParser = new CommandLine(cliContract);
         this.cliParser.setParameterExceptionHandler(

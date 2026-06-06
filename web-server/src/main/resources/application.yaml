@@ -1,58 +1,66 @@
 spring:
-    application:
-        name: e-commerce-recommendation-engine
-    main:
-        allow-bean-definition-overriding: true
-    servlet:
-        multipart:
-            max-file-size: 10MB
-            max-request-size: 10MB
-            file-size-threshold: 2KB
-    password:
-        strength: 12
-    jpa:
-        show-sql: false
-        properties:
-            hibernate:
-                order_inserts: true
-                order_updates: true
-                jdbc:
-                    batch_size: 500
-    ai:
-        ollama:
-            embedding:
-                options:
-                    model: bge-m3
-        vectorstore:
-            pgvector:
-                table-name: product_embeddings
-                initialize-schema: true
-                distance-type: COSINE_DISTANCE
-                index-type: HNSW
-    batch:
+  application:
+    name: e-commerce-recommendation-engine
+  profiles:
+    active: local
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
+  password:
+    strength: 12
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        order_inserts: true
+        order_updates: true
         jdbc:
-            initialize-schema: always
-        job:
-            enabled: false
+          batch_size: 500
+  ai:
+    ollama:
+      embedding:
+        options:
+          model: bge-m3
+    vectorstore:
+      pgvector:
+        table-name: product_embeddings
+        initialize-schema: true
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
 
 logging:
-    level:
-        org.springframework.security: DEBUG
-        org.springframework.web: DEBUG
-        org.hibernate.stat: DEBUG
-        org.hibernate.engine.transaction.internal: DEBUG
-#        org.hibernate.SQL: DEBUG
-#        org.hibernate.orm.jdbc.batch: TRACE          # log batching
-#        org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO
-        com.uit.e_commerce_recommendation_engine: DEBUG
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.stat: DEBUG
+    org.hibernate.engine.transaction.internal: DEBUG
+    #        org.hibernate.SQL: DEBUG
+    #        org.hibernate.orm.jdbc.batch: TRACE          # log batching
+    #        org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO
+    com.uit.e_commerce_recommendation_engine: DEBUG
+
+server:
+  port: 80
 
 app:
-    product:
-        selling-decay: 0.5
-        sale-discount-weight: 1
-        sale-urgency-weight: 1
-    batch:
-        recommendation: 500
-    recommendation:
-        load-table: flattened_bought_items
-        save-table: temp_recommendations
+  product:
+    selling-decay: 0.5
+    sale-discount-weight: 1
+    sale-urgency-weight: 1
+  batch:
+    recommendation: 500
+  recommendation:
+    spark-host: localhost
+    jar-name: collaborative-recommendation-job
+    load-table: flattened_bought_items
+    save-table: temp_recommendations
+    top-k: 100

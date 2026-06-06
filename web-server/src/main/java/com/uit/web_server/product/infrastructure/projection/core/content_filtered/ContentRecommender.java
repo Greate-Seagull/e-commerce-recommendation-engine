@@ -75,6 +75,9 @@ public class ContentRecommender implements Recommender<MinimalProduct> {
     }
 
     private @NonNull List<KeysetCursor> getContentFilteredProducts(float[] avgVector, ScoreCursor cursor, int slotSize) {
+        if (avgVector == null || avgVector.length == 0)
+            return Collections.emptyList();
+
         String sql = """
                 SELECT products.id,
                        emb.similarity_score AS score

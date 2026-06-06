@@ -33,7 +33,7 @@ public class EnvRecommendationArgs {
 
     private String collectEnv(String name, ErrorCollector errorCollector) {
         String value = System.getenv(name);
-        if(value == null)
+        if (value == null)
             errorCollector.collect("Missing required environment variable: " + name);
         return value;
     }

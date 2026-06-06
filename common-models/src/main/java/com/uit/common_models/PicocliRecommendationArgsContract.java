@@ -4,7 +4,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
 @Command
-public class PicocliRecommendationArgsContract implements Runnable{
+public class PicocliRecommendationArgsContract implements Runnable {
     @Option(names = "--db.loadTable",
             required = true,
             defaultValue = "${DB_LOAD_TABLE}")

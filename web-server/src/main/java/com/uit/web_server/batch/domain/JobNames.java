@@ -1,10 +1,6 @@
 package com.uit.web_server.batch.domain;
 
 public enum JobNames {
-    SYNC_SURROGATE_ACCOUNT_IDS(),
-    SYNC_SURROGATE_PRODUCT_IDS(),
-    MATERIALIZE_CHECKOUTS(),
-    HYDRATE_RECOMMENDATIONS(),
     REFRESH_COLLABORATIVE_SCORES(),
     VECTORIZE_PRODUCTS(),
     UPLOAD_ACCOUNTS();

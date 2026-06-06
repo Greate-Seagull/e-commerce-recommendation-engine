@@ -11,6 +11,26 @@ public record RecommendationArgs(
         DatabaseConnectionArgs connection,
         int topK
 ) {
+    private static final String TOP_K_KEY = "--topK";
+
+    public List<String> getCliArgs() {
+        List<String> cliArgs = new ArrayList<>();
+        database.collectCliArgs(cliArgs);
+        cliArgs.add(TOP_K_KEY);
+        cliArgs.add(String.valueOf(topK));
+        return cliArgs;
+    }
+
+    public Map<String, String> getEnvArgs() {
+        Map<String, String> envArgs = new HashMap<>();
+        connection.collectEnvArgs(envArgs);
+        return envArgs;
+    }
+
+    public Map<String, String> getEnvArgsWithPrefix(String prefix) {
+        return connection.collectEnvArgsWithPrefix(prefix);
+    }
+
     public record DatabaseArgs(
             String loadTableName,
             String saveTableName,
@@ -79,25 +99,5 @@ public record RecommendationArgs(
             collectEnvArgs(envArgs);
             return envArgs;
         }
-    }
-
-    private static final String TOP_K_KEY = "--topK";
-
-    public List<String> getCliArgs() {
-        List<String> cliArgs = new ArrayList<>();
-        database.collectCliArgs(cliArgs);
-        cliArgs.add(TOP_K_KEY);
-        cliArgs.add(String.valueOf(topK));
-        return cliArgs;
-    }
-
-    public Map<String, String> getEnvArgs() {
-        Map<String, String> envArgs = new HashMap<>();
-        connection.collectEnvArgs(envArgs);
-        return envArgs;
-    }
-
-    public Map<String, String> getEnvArgsWithPrefix(String prefix) {
-        return connection.collectEnvArgsWithPrefix(prefix);
     }
 }

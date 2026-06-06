@@ -1,4 +1,4 @@
-package com.uit.web_server.batch.infrastructure.config;
+package com.uit.web_server.batch.infrastructure;
 
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.configuration.support.MapJobRegistry;

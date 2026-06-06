@@ -2,7 +2,7 @@ package com.uit.web_server.batch.controller;
 
 import com.uit.web_server.batch.domain.JobNames;
 import com.uit.web_server.batch.infrastructure.AsyncJobManager;
-import com.uit.web_server.product.application.command.ProductCommandHandler;
+import com.uit.web_server.product.infrastructure.persistence.job.CollaborativeRecMaintainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
@@ -25,14 +25,14 @@ import java.nio.file.Path;
 public class AdminBatchController {
     private final AsyncJobManager asyncJobManager;
 
-    private final ProductCommandHandler productCommandHandler;
+    private final CollaborativeRecMaintainer collabMaintainer;
 
     public AdminBatchController(
             AsyncJobManager asyncJobManager,
-            ProductCommandHandler productCommandHandler
+            CollaborativeRecMaintainer collabMaintainer
     ) {
         this.asyncJobManager = asyncJobManager;
-        this.productCommandHandler = productCommandHandler;
+        this.collabMaintainer = collabMaintainer;
     }
 
     @PostMapping("/accounts/upload")
@@ -46,35 +46,33 @@ public class AdminBatchController {
     }
 
     @PostMapping("/surrogate-ids/sync")
-    public ResponseEntity syncSurrogateIds() throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
-        this.asyncJobManager.runJobs(
-                JobNames.SYNC_SURROGATE_ACCOUNT_IDS.getJobName(),
-                JobNames.SYNC_SURROGATE_PRODUCT_IDS.getJobName()
-        );
+    public ResponseEntity syncSurrogateIds() {
+        this.collabMaintainer.syncSurrogateAccountIds();
+        this.collabMaintainer.syncSurrogateProductIds();
         return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/checkouts/materialize")
-    public ResponseEntity materialize() throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
-        this.asyncJobManager.runJob(JobNames.MATERIALIZE_CHECKOUTS.getJobName());
+    public ResponseEntity materialize() {
+        this.collabMaintainer.denormalizeBoughtItems();
         return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/products/recommendations/recompute")
-    public ResponseEntity recompute() throws IOException {
-        this.productCommandHandler.buildAsyncRecommendations();
+    public ResponseEntity recompute() {
+        this.collabMaintainer.buildRecommendations();
         return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/products/recommendations/hydrate")
-    public ResponseEntity hydrate() throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
-        this.asyncJobManager.runJob(JobNames.HYDRATE_RECOMMENDATIONS.getJobName());
+    public ResponseEntity hydrate() {
+        this.collabMaintainer.hydrateRecommendations();
         return ResponseEntity.accepted().build();
     }
 
     @PostMapping("products/recommendations/refresh")
-    public ResponseEntity refresh() throws JobInstanceAlreadyCompleteException, InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException {
-        this.asyncJobManager.runJob(JobNames.REFRESH_COLLABORATIVE_SCORES.getJobName());
+    public ResponseEntity refresh() {
+        this.collabMaintainer.refresh();
         return ResponseEntity.accepted().build();
     }
 

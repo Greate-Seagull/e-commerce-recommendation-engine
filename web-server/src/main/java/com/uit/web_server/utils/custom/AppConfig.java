@@ -4,20 +4,15 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app")
 public record AppConfig(
-        Table table,
         Recommendation recommendation
 ) {
     public record Recommendation(
             String jarPath,
-            String containerName,
-            String binaryPath,
-            String containerDbUrl
-    ) {
-    }
-
-    public record Table(
-            String interaction,
-            String tempRecommendation
+            String jarMain,
+            String jarName,
+            String loadTable,
+            String saveTable,
+            Integer topK
     ) {
     }
 }
