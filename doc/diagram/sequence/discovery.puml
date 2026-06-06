@@ -1,0 +1,47 @@
+@startuml
+' --- Cấu hình giao diện và màu sắc giống Enterprise Architect ---
+skinparam Style strictuml
+skinparam BackgroundColor white
+skinparam RoundCorner 0
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+
+' Cấu hình đường nét và font chữ
+skinparam DefaultFontName "Arial"
+skinparam DefaultFontSize 13
+skinparam SequenceArrowThickness 0.5
+skinparam SequenceLifelineBorderColor black
+
+' Đổi màu các biểu tượng thành màu trắng/đen như trong hình gốc
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam BoundaryBackgroundColor white
+skinparam BoundaryBorderColor black
+skinparam ControlBackgroundColor white
+skinparam ControlBorderColor black
+skinparam DatabaseBackgroundColor white
+skinparam DatabaseBorderColor black
+
+autonumber
+
+' --- Định nghĩa các thành phần (Lifelines) ---
+actor "Người dùng" as A
+boundary "Browser" as B
+control "Server" as S
+database "Database" as D
+
+A -> B++: Chọn trang gợi ý hoặc xem thêm
+B -> S++: Gửi yêu cầu gợi ý cùng con trỏ
+S -> D++: Gửi truy vấn cho từng loại gợi ý loại bỏ sản phẩm đã mua trong lịch sử
+D --> S--: Các danh sách sản phẩm
+S -> S: Trộn lẫn các danh sách sản phẩm theo thuật toán
+S -> S: Loại bỏ trùng lặp từ các danh sách sản phẩm
+S -> S: Loại bỏ sản phẩm đã được đề xuất trong phiên
+S -> D++: Gửi truy vấn sản phẩm ngẫu nhiên để bổ sung nếu thiếu
+D --> S--: Danh sách các sản phẩm
+S -> D++: Gửi truy vấn lấy thêm thông tin hiển thị sản phẩm
+D -> S--: Danh sách các sản phẩm được làm giàu
+S --> B--: Danh sách sản phẩm
+B --> A--: Hiển thị danh sách sản phẩm
+
+@enduml

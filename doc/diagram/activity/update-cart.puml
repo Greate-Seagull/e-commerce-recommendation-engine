@@ -1,0 +1,34 @@
+@startuml
+' --- CẤU HÌNH STYLE ENTERPRISE ARCHITECT (MUTED/PASTEL) ---
+skinparam Style strictuml
+skinparam BackgroundColor white
+
+' Cấu hình Font chữ mặc định
+skinparam DefaultFontName "Arial"
+skinparam DefaultFontSize 13
+
+' Cấu hình cho các Activity Node (Hộp bo góc xử lý)
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderThickness 0.5
+skinparam ActivityCornerRadius 15
+
+' Cấu hình cho hình thoi quyết định (Diamond / Decision)
+skinparam ConditionBackgroundColor white
+skinparam ConditionFontSize 11
+
+' --- NỘI DUNG SƠ ĐỒ ---
+|Người mua|
+start
+:(1) Xem giỏ hàng;
+:(2) Chọn các sản phẩm;
+:(3) Cập nhật số lượng cho các sản phẩm;
+
+|Hệ thống|
+if ((4) Xác minh yêu cầu) is (thất bại) then
+:(4a) Thông báo lỗi và từ chối;
+else (thành công)
+:(5) Lưu giỏ hàng theo yêu cầu;
+:(6) Thông báo thành công;
+endif
+stop
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+' --- Cấu hình giao diện và màu sắc giống Enterprise Architect ---
+skinparam Style strictuml
+skinparam BackgroundColor white
+skinparam RoundCorner 0
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+
+' Cấu hình đường nét và font chữ
+skinparam DefaultFontName "Arial"
+skinparam DefaultFontSize 13
+skinparam SequenceArrowThickness 0.5
+skinparam SequenceLifelineBorderColor black
+
+' Đổi màu các biểu tượng thành màu trắng/đen như trong hình gốc
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam BoundaryBackgroundColor white
+skinparam BoundaryBorderColor black
+skinparam ControlBackgroundColor white
+skinparam ControlBorderColor black
+skinparam DatabaseBackgroundColor white
+skinparam DatabaseBorderColor black
+
+autonumber
+
+' --- Định nghĩa các thành phần (Lifelines) ---
+actor "Người dùng" as A
+boundary "Browser" as B
+control "Server" as S
+database "Database" as D
+
+A -> B++: đăng nhập tài khoản
+B -> S++: Gửi yêu cầu đăng nhập tài khoản
+S -> D++: Kiểm tra lỗi từ yêu cầu
+alt Kiểm tra thất bại
+D --> S: Trả về lỗi
+S --> B: Trả về lỗi
+B --> A: Thông báo lỗi
+else Kiểm tra thành công
+D --> S--: Trả về thành công
+S -> S: Tạo access token
+S --> B--: Trả về token
+B -> B: Lưu token vào local storage
+B --> A--: Chuyển về trang gợi ý
+end
+
+@enduml
