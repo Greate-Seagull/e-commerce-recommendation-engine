@@ -10,6 +10,7 @@ spring:
       embedding:
         options:
           model: embeddinggemma:300m
+          dimensions: 768
 app:
   token:
     secret: 1e39c3f5b7b3f1fc8ddeaaa8e3c2654f9a5d2a43b26310056b4218c33cda29b5

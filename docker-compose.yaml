@@ -85,7 +85,7 @@ services:
     ports:
       - "80:80"
     env_file:
-      - .env.example
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:

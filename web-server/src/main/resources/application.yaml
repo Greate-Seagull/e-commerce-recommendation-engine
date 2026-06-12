@@ -21,16 +21,13 @@ spring:
         jdbc:
           batch_size: 500
   ai:
-    ollama:
-      embedding:
-        options:
-          model: bge-m3
     vectorstore:
       pgvector:
         table-name: product_embeddings
         initialize-schema: true
         distance-type: COSINE_DISTANCE
         index-type: HNSW
+        dimensions: 768
   batch:
     jdbc:
       initialize-schema: always

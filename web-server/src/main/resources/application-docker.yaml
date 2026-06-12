@@ -10,6 +10,9 @@ spring:
       embedding:
         options:
           model: ${OLLAMA_MODEL}
+    vectorstore:
+      pgvector:
+        dimensions: ${MODEL_DIMENSION}
 app:
   token:
     secret: ${TOKEN_SECRET}
