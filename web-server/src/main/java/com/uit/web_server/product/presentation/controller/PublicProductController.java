@@ -56,7 +56,7 @@ public class PublicProductController {
     }
 
     @GetMapping
-    @SortableEntity(SummarizedProduct.class)
+    @SortableEntity(JpaProduct.class)
     public ResponseEntity search(
             @ModelAttribute ProductQuery query,
             Pageable pageable

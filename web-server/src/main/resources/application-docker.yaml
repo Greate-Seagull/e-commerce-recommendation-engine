@@ -13,6 +13,10 @@ spring:
     vectorstore:
       pgvector:
         dimensions: ${MODEL_DIMENSION}
+
+server:
+  port: 80
+
 app:
   token:
     secret: ${TOKEN_SECRET}

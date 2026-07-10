@@ -118,7 +118,7 @@ public class SecurityConfig {
 
     @Bean(name = "optionalAuthenticationConverter")
     public Converter<Jwt, AbstractAuthenticationToken> optionalAuthenticationConverter(
-            @Qualifier("authenticationConverter") JwtAuthenticationConverter authenticationConverter
+            @Qualifier("authenticationConverter") Converter<Jwt, AbstractAuthenticationToken> authenticationConverter
     ) {
         return new OptionalJwtAuthenticationConverter(authenticationConverter);
     }

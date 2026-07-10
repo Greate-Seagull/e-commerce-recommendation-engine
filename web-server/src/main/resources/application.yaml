@@ -46,7 +46,7 @@ logging:
     com.uit.e_commerce_recommendation_engine: DEBUG
 
 server:
-  port: 80
+  port: 8080
 
 app:
   product:
